@@ -158,189 +158,298 @@
 <body>
   <div id="app" class="loading">Loading the map…</div>
   <script>
+(function () {
+  const CATALOGUE_URL = "khc-creative-catalogue.json";
+  const IS_AUDIT = !!document.getElementById("cmapCanvas");
+  const DOM = IS_AUDIT
+    ? { canvas:"cmapCanvas", fmt:"cmapFmt", size:"cmapSize", conf:"cmapConf", chips:"cmapChips", count:"cmapCount", detail:"cmapDetail", copy:"cmapCopy", confButtons:"#cmapConf button", chipClass:"cmap-chip" }
+    : { canvas:"map", fmt:"fmtSeg", size:"sizeSeg", conf:"confSeg", chips:"angleChips", count:"count", detail:"detail", copy:"copyCite", confButtons:"#confSeg button", chipClass:"chip" };
+  const $ = (id) => document.getElementById(id);
+
   const FORMATS = [
-    ["all", "All formats"],
+    ["all", "All"],
     ["shorts", "Shorts"],
     ["carousel", "Carousels"],
     ["google_keyword", "Search"],
     ["tiktok", "TikTok"],
-    ["meta_ad", "Meta ads"],
+    ["meta_ad", "Meta"],
     ["owned_page", "Owned"],
   ];
-  const SIZE_MODES = [
-    ["proxy", "Proxy score"],
-    ["search", "Search volume"],
-    ["observed", "Observed only"],
+  const SIZES = [
+    ["reach", "Reach"],
+    ["search", "Search vol"],
+    ["observed", "Observed"],
   ];
-
   const state = {
     data: null,
     format: "all",
-    sizeMode: "proxy",
+    sizeMode: "reach",
     angle: "all",
     conf: "all",
     filtered: [],
     selected: null,
+    layout: null,
   };
 
-  function esc(s) {
-    return String(s ?? "").replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    }[c]));
-  }
-
-  function fmtNum(n) {
+  const esc = (s) =>
+    String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtNum = (n) => {
     if (n == null || n === "") return null;
     const x = Number(n);
     if (!Number.isFinite(x)) return null;
     if (x >= 1e6) return (x / 1e6).toFixed(x >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
     if (x >= 1e3) return (x / 1e3).toFixed(x >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "k";
     return String(Math.round(x));
-  }
-
-  function displayStat(stat) {
+  };
+  const displayStat = (stat) => {
     if (!stat) return { text: "—", muted: true };
-    if (stat.value == null || stat.display === "Not public" || stat.display === "Not measured") {
+    if (stat.value == null || stat.display === "Not public" || stat.display === "Not measured")
       return { text: stat.display || "Not public", muted: true };
-    }
     if (typeof stat.value === "number") return { text: fmtNum(stat.value) || String(stat.value), muted: false };
     return { text: String(stat.display || stat.value), muted: false };
-  }
+  };
 
-  function filterPoints() {
-    const pts = state.data.points;
-    return pts.filter((p) => {
-      if (state.format !== "all" && p.format !== state.format) return false;
-      if (state.conf !== "all" && p.confidence !== state.conf) return false;
-      if (state.angle !== "all" && p.angle_id !== state.angle) return false;
-      if (state.sizeMode === "observed" && p.tier !== "observed") return false;
-      if (state.sizeMode === "search" && p.format !== "google_keyword" && !(p.metrics && p.metrics.search_volume != null)) {
-        // still show keywords primarily when in search mode — include keyword format + any with volume
-        if (p.format !== "google_keyword") return false;
+  /** Prefer Meta impressions; else Keyword Planner volume; else captured engagement. Never invent. */
+  function sizeMetric(p) {
+    const m = p.metrics || {};
+    if (m.impressions != null && m.impressions !== "") {
+      return { value: Number(m.impressions), label: "Impressions", kind: "impressions" };
+    }
+    const vol = m.search_volume ?? p.avg_monthly_searches;
+    if (vol != null && vol !== "") {
+      return { value: Number(vol), label: "Keyword Planner volume", kind: "search_volume" };
+    }
+    const engKeys = [
+      ["views", "Captured views"],
+      ["likes", "Captured likes"],
+      ["comments", "Captured comments"],
+      ["shares", "Captured shares"],
+      ["saves", "Captured saves"],
+      ["followers_at_capture", "Followers at capture"],
+    ];
+    let best = null;
+    for (const [k, label] of engKeys) {
+      if (m[k] != null && m[k] !== "" && Number.isFinite(Number(m[k]))) {
+        const v = Number(m[k]);
+        if (!best || v > best.value) best = { value: v, label, kind: "engagement" };
       }
-      return true;
-    });
+    }
+    if (best) return best;
+    return { value: null, label: "No public size metric", kind: "none" };
   }
 
   function radiusFor(p, mode) {
     if (mode === "search") {
       const v = p.metrics?.search_volume ?? p.avg_monthly_searches;
-      if (v == null) return 5;
-      return 5 + Math.min(45, Math.sqrt(v) * 0.7);
+      if (v == null) return 4.5;
+      return 5 + Math.min(42, Math.sqrt(Number(v)) * 0.75);
     }
-    const s = p.proxy_score ?? 20;
-    return 5 + (s / 100) * 22;
+    const sm = sizeMetric(p);
+    if (sm.value == null || !Number.isFinite(sm.value)) return 4.5;
+    if (sm.kind === "search_volume") return 5 + Math.min(42, Math.sqrt(sm.value) * 0.75);
+    if (sm.kind === "impressions") return 5 + Math.min(48, Math.sqrt(sm.value) * 0.045);
+    return 5 + Math.min(36, Math.sqrt(sm.value) * 0.55);
   }
 
-  function colorFor(p) {
-    if (p.tier === "observed" || p.confidence === "high") return "#667cff";
-    if (p.confidence === "medium") return "#8a8f98";
-    return "#5c6068";
+  const colorFor = (p) => {
+    if (p.tier === "observed" || p.confidence === "high") return IS_AUDIT ? "#8fb0c8" : "#667cff";
+    if (p.confidence === "medium") return IS_AUDIT ? "#c9a66b" : "#8a8f98";
+    return IS_AUDIT ? "#6b7280" : "#8a8f98";
+  };
+
+  function hash01(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) / 4294967295;
   }
 
-  function renderShell() {
-    const app = document.getElementById("app");
-    app.className = "shell";
-    app.innerHTML = `
-      <header class="top">
-        <div>
-          <p class="eyebrow">Growth Labs</p>
-          <h1>KHC Creative market map</h1>
-        </div>
-        <nav class="tabs" aria-label="Views">
-          <a href="#" class="active">Map</a>
-          <a href="khc-audit-report.html">Audit</a>
-          <a href="khc-creative-catalogue.json">Catalogue JSON</a>
-          <a href="https://growth-labs-content-map.vercel.app/" target="_blank" rel="noopener">Visual standard</a>
-        </nav>
-      </header>
-      <p class="intro">Browse Bali investor creative by angle, then click a bubble to open the embedded example and the numbers we actually captured. Missing impressions are labelled <em>Not public</em> — never invented. Visual interaction matches the Growth Labs content map.</p>
-      <div class="layout">
-        <section class="card">
-          <div class="toolbar">
-            <div class="seg" id="fmtSeg"></div>
-            <div class="seg" id="sizeSeg"></div>
-            <div class="seg" id="confSeg">
-              <button type="button" data-conf="all" class="on">All</button>
-              <button type="button" data-conf="high">High</button>
-              <button type="button" data-conf="medium">Medium</button>
-              <button type="button" data-conf="low">Low</button>
-            </div>
-            <span style="margin-left:auto;font-size:12px;color:var(--gl-steel)">Showing <span class="count" id="count">—</span></span>
-          </div>
-          <div class="chips" id="angleChips"></div>
-          <div class="map-wrap"><canvas id="map" width="1200" height="720" aria-label="Creative angle bubble map"></canvas></div>
-          <p class="caption">Blue bubbles are observed examples (Meta Ad Library, Keyword Planner, owned pages). Grey are format adaptations or briefs. Size follows the selected metric. Click a bubble to watch the example on the right.</p>
-        </section>
-        <aside class="card detail" id="detail">
-          <p class="empty">Pick a bubble — you’ll see the example here, what the angle is doing, and the stats we actually captured.</p>
-        </aside>
-      </div>
-      <footer class="foot">
-        Parent audit: <a href="khc-audit-report.md">khc-audit-report.md</a> ·
-        Data: <a href="khc-creative-catalogue.json">khc-creative-catalogue.json</a> ·
-        Site: <a href="https://beniskillen.github.io/keystone-horizon/">keystone-horizon</a> ·
-        Generated 18 Dec 2026 Australia/Sydney. Draft only.
-      </footer>
-    `;
+  /**
+   * Hub–spoke layout like growth-labs-content-map:
+   * engine hubs in the centre → angle hubs on spokes → examples outward.
+   */
+  function buildLayout(data, filtered) {
+    const angles = data.angles || [];
+    const angleById = Object.fromEntries(angles.map((a) => [a.id, a]));
+    const engines = [];
+    const seen = new Set();
+    angles.forEach((a) => {
+      if (!seen.has(a.engine)) {
+        seen.add(a.engine);
+        engines.push(a.engine);
+      }
+    });
 
-    const fmtSeg = document.getElementById("fmtSeg");
+    const focusAngle = state.angle !== "all" ? state.angle : null;
+    const engineHubs = {};
+    const nEng = engines.length || 1;
+    engines.forEach((eng, i) => {
+      const t = -Math.PI / 2 + (i / nEng) * Math.PI * 2;
+      // Loose central ring (hubs stay in the middle of the canvas)
+      const rx = focusAngle ? 0.1 : 0.2;
+      const ry = focusAngle ? 0.09 : 0.17;
+      engineHubs[eng] = {
+        id: eng,
+        label: eng,
+        x: 0.5 + Math.cos(t) * rx,
+        y: 0.5 + Math.sin(t) * ry,
+      };
+    });
+
+    const anglesByEngine = {};
+    angles.forEach((a) => {
+      (anglesByEngine[a.engine] || (anglesByEngine[a.engine] = [])).push(a);
+    });
+
+    const angleHubs = {};
+    Object.entries(anglesByEngine).forEach(([eng, list]) => {
+      const parent = engineHubs[eng];
+      const n = list.length;
+      list.forEach((a, i) => {
+        const base = Math.atan2(parent.y - 0.5, parent.x - 0.5);
+        const spread = Math.min(Math.PI * 0.85, 0.35 + n * 0.08);
+        const t = base - spread / 2 + (n === 1 ? spread / 2 : (i / (n - 1 || 1)) * spread);
+        const dist = focusAngle && a.id === focusAngle ? 0.12 : focusAngle ? 0.38 : 0.3;
+        const jitter = (hash01(a.id) - 0.5) * 0.02;
+        let x = parent.x + Math.cos(t) * dist + jitter;
+        let y = parent.y + Math.sin(t) * dist * 0.92 + jitter;
+        if (focusAngle && a.id === focusAngle) {
+          x = 0.5;
+          y = 0.48;
+        }
+        x = Math.min(0.92, Math.max(0.08, x));
+        y = Math.min(0.9, Math.max(0.1, y));
+        angleHubs[a.id] = { id: a.id, label: a.label, engine: eng, x, y, parent: eng };
+      });
+    });
+
+    const byAngle = {};
+    filtered.forEach((p) => {
+      const aid = p.angle_id || "_none";
+      (byAngle[aid] || (byAngle[aid] = [])).push(p);
+    });
+
+    const positions = {};
+    Object.entries(byAngle).forEach(([aid, pts]) => {
+      const hub = angleHubs[aid] || { x: 0.5, y: 0.5 };
+      const ranked = [...pts].sort((a, b) => {
+        const va = sizeMetric(a).value;
+        const vb = sizeMetric(b).value;
+        const sa = va == null ? -1 : va;
+        const sb = vb == null ? -1 : vb;
+        if (sb !== sa) return sb - sa;
+        return (b.proxy_score || 0) - (a.proxy_score || 0);
+      });
+      const n = ranked.length;
+      ranked.forEach((p, i) => {
+        const ring = Math.floor(Math.sqrt(i + 0.25));
+        const onRing = Math.max(1, Math.min(n, 6 + ring * 5));
+        const idxOnRing = i - ring * ring;
+        const t =
+          (idxOnRing / onRing) * Math.PI * 2 +
+          hash01(p.id || String(i)) * 0.35 +
+          (angleById[aid] ? hash01(aid) * Math.PI * 2 : 0);
+        // Bigger measured examples sit slightly further out so they read clearly
+        const sm = sizeMetric(p);
+        const boost = sm.value != null ? 0.03 + Math.min(0.08, Math.log10(sm.value + 10) * 0.02) : 0;
+        const dist = 0.045 + ring * 0.038 + boost + hash01(p.id + "d") * 0.012;
+        let x = hub.x + Math.cos(t) * dist;
+        let y = hub.y + Math.sin(t) * dist * 0.95;
+        x = Math.min(0.97, Math.max(0.03, x));
+        y = Math.min(0.96, Math.max(0.04, y));
+        positions[p.id] = { x, y };
+      });
+    });
+
+    return { engineHubs, angleHubs, positions, engines };
+  }
+
+  function filterPoints() {
+    return state.data.points.filter((p) => {
+      if (state.format !== "all" && p.format !== state.format) return false;
+      if (state.conf !== "all" && p.confidence !== state.conf) return false;
+      if (state.angle !== "all" && p.angle_id !== state.angle) return false;
+      if (state.sizeMode === "observed" && p.tier !== "observed") return false;
+      if (state.sizeMode === "search" && p.format !== "google_keyword") return false;
+      return true;
+    });
+  }
+
+  function bootUI() {
+    const fmt = $(DOM.fmt);
     FORMATS.forEach(([id, label], i) => {
       const b = document.createElement("button");
-      b.type = "button"; b.dataset.fmt = id; b.textContent = label;
+      b.type = "button";
+      b.textContent = label;
       if (i === 0) b.className = "on";
       b.onclick = () => {
-        [...fmtSeg.children].forEach((x) => x.classList.remove("on"));
-        b.classList.add("on"); state.format = id; render();
+        [...fmt.children].forEach((x) => x.classList.remove("on"));
+        b.classList.add("on");
+        state.format = id;
+        render();
       };
-      fmtSeg.appendChild(b);
+      fmt.appendChild(b);
     });
-
-    const sizeSeg = document.getElementById("sizeSeg");
-    SIZE_MODES.forEach(([id, label], i) => {
+    const size = $(DOM.size);
+    SIZES.forEach(([id, label], i) => {
       const b = document.createElement("button");
-      b.type = "button"; b.dataset.size = id; b.textContent = label;
+      b.type = "button";
+      b.textContent = label;
       if (i === 0) b.className = "on";
       b.onclick = () => {
-        [...sizeSeg.children].forEach((x) => x.classList.remove("on"));
-        b.classList.add("on"); state.sizeMode = id; render();
+        [...size.children].forEach((x) => x.classList.remove("on"));
+        b.classList.add("on");
+        state.sizeMode = id;
+        render();
       };
-      sizeSeg.appendChild(b);
+      size.appendChild(b);
     });
-
-    document.querySelectorAll("#confSeg button").forEach((b) => {
+    document.querySelectorAll(DOM.confButtons).forEach((b) => {
       b.onclick = () => {
-        document.querySelectorAll("#confSeg button").forEach((x) => x.classList.remove("on"));
-        b.classList.add("on"); state.conf = b.dataset.conf; render();
+        document.querySelectorAll(DOM.confButtons).forEach((x) => x.classList.remove("on"));
+        b.classList.add("on");
+        state.conf = b.dataset.conf;
+        render();
       };
     });
-
-    const chips = document.getElementById("angleChips");
+    const chips = $(DOM.chips);
     const all = document.createElement("button");
-    all.className = "chip on"; all.textContent = "All angles";
+    all.className = DOM.chipClass + " on";
+    all.textContent = "All themes";
     all.onclick = () => {
       [...chips.children].forEach((c) => c.classList.remove("on"));
-      all.classList.add("on"); state.angle = "all"; render();
+      all.classList.add("on");
+      state.angle = "all";
+      render();
     };
     chips.appendChild(all);
     (state.data.angles || []).forEach((a) => {
       const b = document.createElement("button");
-      b.className = "chip"; b.textContent = a.label;
+      b.className = DOM.chipClass;
+      b.textContent = a.label;
       b.onclick = () => {
         [...chips.children].forEach((c) => c.classList.remove("on"));
-        b.classList.add("on"); state.angle = a.id; render();
+        b.classList.add("on");
+        state.angle = a.id;
+        render();
       };
       chips.appendChild(b);
     });
-
-    const canvas = document.getElementById("map");
-    canvas.addEventListener("click", onCanvasClick);
+    $(DOM.canvas).addEventListener("click", onClick);
     window.addEventListener("resize", draw);
   }
 
+  function posOf(p) {
+    const L = state.layout;
+    if (L && L.positions[p.id]) return L.positions[p.id];
+    return { x: p.x, y: p.y };
+  }
+
   function draw() {
-    const canvas = document.getElementById("map");
-    if (!canvas) return;
+    const canvas = $(DOM.canvas);
+    if (!canvas || !state.layout) return;
     const ctx = canvas.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth;
@@ -350,60 +459,128 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // angle hubs (labels)
-    const angles = state.data.angles || [];
-    angles.forEach((a, i) => {
-      const x = ((i + 0.5) / angles.length) * w;
-      const y = 28;
+    const { engineHubs, angleHubs, positions } = state.layout;
+
+    // Soft centre wash so hubs read as the middle of the composition
+    const g = ctx.createRadialGradient(w * 0.5, h * 0.5, 8, w * 0.5, h * 0.5, Math.min(w, h) * 0.42);
+    g.addColorStop(0, IS_AUDIT ? "rgba(143,176,200,.08)" : "rgba(102,124,255,.10)");
+    g.addColorStop(1, IS_AUDIT ? "rgba(143,176,200,0)" : "rgba(102,124,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    // Engine → angle spokes
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = IS_AUDIT ? "rgba(143,176,200,.28)" : "rgba(138,143,152,.45)";
+    Object.values(angleHubs).forEach((ah) => {
+      if (state.angle !== "all" && ah.id !== state.angle) return;
+      const eh = engineHubs[ah.parent];
+      if (!eh) return;
       ctx.beginPath();
-      ctx.arc(x, y, 4, 0, Math.PI * 2);
-      ctx.fillStyle = "#0a0a0b";
-      ctx.strokeStyle = "#667cff";
-      ctx.lineWidth = 1.5;
-      ctx.fill();
+      ctx.moveTo(eh.x * w, eh.y * h);
+      ctx.lineTo(ah.x * w, ah.y * h);
       ctx.stroke();
     });
 
-    const ordered = [...state.filtered].sort((a, b) => radiusFor(a, state.sizeMode) - radiusFor(b, state.sizeMode));
+    // Angle → example hairlines (sampled for density when all themes shown)
+    const maxHair = state.angle === "all" ? 420 : 1200;
+    let hair = 0;
+    ctx.strokeStyle = IS_AUDIT ? "rgba(143,176,200,.14)" : "rgba(138,143,152,.22)";
+    ctx.lineWidth = 0.8;
+    for (const p of state.filtered) {
+      if (hair >= maxHair) break;
+      const ah = angleHubs[p.angle_id];
+      const pos = positions[p.id];
+      if (!ah || !pos) continue;
+      if (state.angle === "all" && hash01(p.id) > 0.22) continue;
+      ctx.beginPath();
+      ctx.moveTo(ah.x * w, ah.y * h);
+      ctx.lineTo(pos.x * w, pos.y * h);
+      ctx.stroke();
+      hair++;
+    }
+
+    // Engine hubs (large topic centres)
+    Object.values(engineHubs).forEach((eh) => {
+      const x = eh.x * w;
+      const y = eh.y * h;
+      const r = 26;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(12,20,16,.92)";
+      ctx.fill();
+      ctx.strokeStyle = IS_AUDIT ? "#8fb0c8" : "#667cff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = IS_AUDIT ? "rgba(232,220,200,.92)" : "#f4f4f2";
+      ctx.font = "600 11px Satoshi, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(eh.label, x, y + r + 6);
+    });
+
+    // Angle hubs (smaller theme nodes)
+    Object.values(angleHubs).forEach((ah) => {
+      if (state.angle !== "all" && ah.id !== state.angle) return;
+      const x = ah.x * w;
+      const y = ah.y * h;
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(12,20,16,.9)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(232,220,200,.85)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      const label = ah.label.length > 28 ? ah.label.slice(0, 26) + "…" : ah.label;
+      ctx.fillStyle = IS_AUDIT ? "rgba(232,220,200,.72)" : "#8a8f98";
+      ctx.font = "500 10px Satoshi, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(label, x, y + 8);
+    });
+
+    // Example bubbles — small first so large measured ones sit on top
+    const ordered = [...state.filtered].sort(
+      (a, b) => radiusFor(a, state.sizeMode) - radiusFor(b, state.sizeMode)
+    );
     for (const p of ordered) {
-      const x = p.x * w;
-      const y = p.y * h;
+      const pos = positions[p.id] || posOf(p);
+      const x = pos.x * w;
+      const y = pos.y * h;
       const r = radiusFor(p, state.sizeMode);
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fillStyle = colorFor(p);
-      ctx.globalAlpha = 0.88;
+      ctx.globalAlpha = 0.9;
       ctx.fill();
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = "#0a0a0b";
+      ctx.strokeStyle = "rgba(12,20,16,.35)";
       ctx.lineWidth = 1;
       ctx.stroke();
-      const labelVal = state.sizeMode === "search"
-        ? (p.metrics?.search_volume ?? p.avg_monthly_searches)
-        : (p.tier === "observed" && (p.metrics?.search_volume || p.proxy_score > 72) ? (p.metrics?.search_volume ?? p.proxy_score) : null);
-      if (r > 16 && labelVal != null) {
-        ctx.fillStyle = "#fff";
-        ctx.font = "500 10px " + getComputedStyle(document.body).getPropertyValue("--mono");
+      const sm = sizeMetric(p);
+      if (r > 14 && sm.value != null) {
+        ctx.fillStyle = IS_AUDIT ? "#0c1410" : "#fff";
+        ctx.font = "600 10px Satoshi, system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(fmtNum(labelVal) || String(labelVal), x, y);
+        ctx.fillText(fmtNum(sm.value) || String(sm.value), x, y);
       }
     }
 
     if (state.selected) {
       const p = state.selected;
-      const x = p.x * w;
-      const y = p.y * h;
+      const pos = positions[p.id] || posOf(p);
+      const x = pos.x * w;
+      const y = pos.y * h;
       const r = radiusFor(p, state.sizeMode) + 3;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.strokeStyle = "#f4f4f2";
+      ctx.strokeStyle = "#c9a66b";
       ctx.lineWidth = 1.6;
       ctx.stroke();
     }
   }
 
-  function onCanvasClick(e) {
+  function onClick(e) {
     const canvas = e.currentTarget;
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -413,9 +590,8 @@
     let hit = null;
     let best = 1e9;
     for (const p of state.filtered) {
-      const dx = p.x * w - x;
-      const dy = p.y * h - y;
-      const d = Math.hypot(dx, dy);
+      const pos = state.layout.positions[p.id] || posOf(p);
+      const d = Math.hypot(pos.x * w - x, pos.y * h - y);
       const r = radiusFor(p, state.sizeMode);
       if (d < r + 3 && d < best) {
         best = d;
@@ -427,22 +603,21 @@
 
   function renderEmbed(p) {
     const e = p.embed || {};
-    if (e.type === "image" && e.src) {
-      return `<div class="embed-box"><img src="${esc(e.src)}" alt="${esc(e.title || "Ad creative")}" /></div>`;
-    }
-    if (e.type === "iframe" && e.src) {
-      return `<div class="embed-box"><iframe src="${esc(e.src)}" title="${esc(e.title || "Owned page")}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups"></iframe></div>`;
-    }
-    if (e.type === "keyword") {
-      return `<div class="embed-box"><div class="kw-card"><strong>${esc(e.keyword || p.title)}</strong><span>Google Keyword Planner · AU · monthly searches and CPC as captured</span></div></div>`;
-    }
-    if (e.external_url) {
-      return `<div class="embed-box"><div class="embed-fallback">Preview image not cached for this card.<br/><a href="${esc(e.external_url)}" target="_blank" rel="noopener">${esc(e.external_label || "Open example")}</a></div></div>`;
-    }
-    return `<div class="embed-box"><div class="embed-fallback">No embed available for this brief.</div></div>`;
+    const box = IS_AUDIT ? "cmap-embed" : "embed-box";
+    const fallback = IS_AUDIT ? "fallback" : "embed-fallback";
+    const mute = IS_AUDIT ? "var(--mute)" : "var(--gl-steel)";
+    if (e.type === "image" && e.src)
+      return `<div class="${box}"><img src="${esc(e.src)}" alt="${esc(e.title || "Creative")}" /></div>`;
+    if (e.type === "iframe" && e.src)
+      return `<div class="${box}"><iframe src="${esc(e.src)}" title="${esc(e.title || "Page")}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups"></iframe></div>`;
+    if (e.type === "keyword")
+      return `<div class="${box}"><div class="kw-card"><strong>${esc(e.keyword || p.title)}</strong><span style="color:${mute};font-size:12px">Google Keyword Planner · AU</span></div></div>`;
+    if (e.external_url)
+      return `<div class="${box}"><div class="${fallback}">Preview not cached.<br/><a href="${esc(e.external_url)}" target="_blank" rel="noopener">${esc(e.external_label || "Open example")}</a></div></div>`;
+    return `<div class="${box}"><div class="${fallback}">No embed for this brief.</div></div>`;
   }
 
-  function engagementRows(p) {
+  function engRows(p) {
     const m = p.metrics || {};
     const rows = [
       ["Views", m.views],
@@ -455,93 +630,102 @@
       ["Followers at capture", m.followers_at_capture],
     ];
     if (p.observed_form_leads != null) rows.push(["GHL form leads", p.observed_form_leads]);
-    return rows.map(([label, val]) => {
-      const shown = val == null || val === "" ? "Not public" : (typeof val === "number" ? (fmtNum(val) || String(val)) : String(val));
-      const muted = val == null || val === "";
-      return `<tr><th>${esc(label)}</th><td class="${muted ? "muted" : ""}" style="${muted ? "color:var(--gl-steel)" : ""}">${esc(shown)}</td></tr>`;
-    }).join("");
+    return rows
+      .map(([label, val]) => {
+        const shown =
+          val == null || val === ""
+            ? "Not public"
+            : typeof val === "number"
+              ? fmtNum(val) || String(val)
+              : String(val);
+        const muted = val == null || val === "";
+        const muteCol = IS_AUDIT ? "var(--mute)" : "var(--gl-steel)";
+        return `<tr><th>${esc(label)}</th><td style="${muted ? "color:" + muteCol : ""}">${esc(shown)}</td></tr>`;
+      })
+      .join("");
   }
 
   function showDetail(p) {
     state.selected = p;
-    const detail = document.getElementById("detail");
+    const cls = IS_AUDIT
+      ? { pill:"cmap-pill", hook:"cmap-hook", channel:"cmap-channel", stats:"cmap-stats", stat:"cmap-stat", label:"cmap-label", why:"cmap-why", eng:"cmap-eng", gap:"cmap-gap", actions:"cmap-actions", title:"h3" }
+      : { pill:"pill", hook:"hook", channel:"channel", stats:"stats", stat:"stat", label:"section-label", why:"why-card", eng:"eng-table", gap:"gap-banner", actions:"actions", title:"h2" };
+
     const s1 = displayStat(p.stat_primary);
     const s2 = displayStat(p.stat_secondary);
     const s3 = displayStat(p.stat_tertiary);
-    const eyebrow = `${(p.tier || p.confidence || "item").toString()} · ${(p.platform || p.format || "").toString()}`.replace(/^\w/, (c) => c.toUpperCase());
-    const why = (p.why_cards || []).map((c) =>
-      `<div class="why-card"><strong>${esc(c.title)}</strong><p>${esc(c.detail)}</p></div>`
-    ).join("") || `<div class="why-card"><strong>Note</strong><p>${esc(p.why || "")}</p></div>`;
+    const sm = sizeMetric(p);
+    const sizeLine =
+      sm.value == null
+        ? `Bubble size: not set — ${sm.label} (Meta impressions Not public; no Keyword Planner volume or captured engagement on this point).`
+        : `Bubble size: ${fmtNum(sm.value) || sm.value} · sized by ${sm.label}`;
+    const eyebrow = `${p.tier || p.confidence || "item"} · ${p.platform || p.format || ""}`;
+    const why =
+      (p.why_cards || [])
+        .map((c) => `<div class="${cls.why}"><strong>${esc(c.title)}</strong><p>${esc(c.detail)}</p></div>`)
+        .join("") || `<div class="${cls.why}"><strong>Note</strong><p>${esc(p.why || "")}</p></div>`;
     const gaps = (p.metrics_gaps || []).map((g) => `<div>• ${esc(g)}</div>`).join("");
-    const embedNote = p.embed?.note ? `<p class="hook">${esc(p.embed.note)}</p>` : "";
-    const openBtn = p.embed?.external_url
-      ? `<a href="${esc(p.embed.external_url)}" target="_blank" rel="noopener">${esc(p.embed.external_label || "Open example")}</a>`
-      : (p.example_url ? `<a href="${esc(p.example_url)}" target="_blank" rel="noopener">Open example</a>` : "");
-
-    detail.innerHTML = `
+    const openBtn =
+      p.embed?.external_url || p.example_url
+        ? `<a href="${esc(p.embed?.external_url || p.example_url)}" target="_blank" rel="noopener">${esc(p.embed?.external_label || "Open example")}</a>`
+        : "";
+    $(DOM.detail).innerHTML = `
       ${renderEmbed(p)}
-      ${embedNote}
-      <div class="pill">${esc(eyebrow)}</div>
-      <h2>${esc(p.title || p.hook || "")}</h2>
-      <p class="hook">Hook: “${esc(p.hook || p.title || "")}”</p>
-      <p class="channel">${esc(p.advertiser || p.channel || "")}</p>
-      <div class="stats">
-        <div class="stat"><span>${esc(p.stat_primary?.label || "Primary")}</span><strong class="${s1.muted ? "muted" : ""}">${esc(s1.text)}</strong></div>
-        <div class="stat"><span>${esc(p.stat_secondary?.label || "Secondary")}</span><strong class="${s2.muted ? "muted" : ""}">${esc(s2.text)}</strong></div>
-        <div class="stat"><span>${esc(p.stat_tertiary?.label || "Tertiary")}</span><strong class="${s3.muted ? "muted" : ""}">${esc(s3.text)}</strong></div>
+      ${p.embed?.note ? `<p class="${cls.hook}">${esc(p.embed.note)}</p>` : ""}
+      <div class="${cls.pill}">${esc(eyebrow)}</div>
+      <${cls.title}>${esc(p.title || p.hook || "")}</${cls.title}>
+      <p class="${cls.hook}">Hook: “${esc(p.hook || p.title || "")}”</p>
+      <p class="${cls.channel}">${esc(p.advertiser || p.channel || "")}</p>
+      <div class="${cls.stats}">
+        <div class="${cls.stat}"><span>${esc(p.stat_primary?.label || "Primary")}</span><strong class="${s1.muted ? "muted" : ""}">${esc(s1.text)}</strong></div>
+        <div class="${cls.stat}"><span>${esc(p.stat_secondary?.label || "Secondary")}</span><strong class="${s2.muted ? "muted" : ""}">${esc(s2.text)}</strong></div>
+        <div class="${cls.stat}"><span>${esc(p.stat_tertiary?.label || "Tertiary")}</span><strong class="${s3.muted ? "muted" : ""}">${esc(s3.text)}</strong></div>
       </div>
-      <div class="section-label">Why this angle may travel</div>
+      <p class="${cls.hook}">${esc(sizeLine)}</p>
+      <div class="${cls.label}">Why this angle may travel</div>
       ${why}
-      <div class="section-label">Engagement we captured</div>
-      <table class="eng-table">${engagementRows(p)}</table>
-      <p class="hook" style="margin-top:8px">${esc(p.engagement_footnote || "Blank fields mean the public page did not show that number when we captured it.")}</p>
-      ${gaps ? `<div class="gap-banner"><strong style="color:var(--gl-paper)">Metric gaps</strong>${gaps}</div>` : ""}
-      <div class="meta-lines">
-        <div>Topic / angle: ${esc(p.angle || "")}</div>
-        <div>Format: ${esc(p.format || "")}</div>
-        ${p.search_term ? `<div>Search term: ${esc(p.search_term)}</div>` : ""}
-        ${p.library_id ? `<div>Library ID: ${esc(p.library_id)}</div>` : ""}
-        ${p.start_date ? `<div>Ad start: ${esc(p.start_date)}</div>` : ""}
-        <div>Geo: ${esc(p.geo || "")}</div>
-      </div>
-      <div class="analyst"><strong style="color:var(--gl-paper)">Analyst note.</strong> ${esc(p.why || "")} Confidence: ${esc(p.confidence || "")} (${esc(p.source || "")}).</div>
-      <div class="actions">
-        ${openBtn}
-        <button type="button" id="copyCite">Copy citation</button>
-      </div>
-    `;
-    const btn = document.getElementById("copyCite");
-    if (btn) {
+      <div class="${cls.label}">Engagement we captured</div>
+      <table class="${cls.eng}">${engRows(p)}</table>
+      <p class="${cls.hook}" style="margin-top:8px">${esc(p.engagement_footnote || "Blank fields mean the public page did not show that number when we captured it.")}</p>
+      ${gaps ? `<div class="${cls.gap}"><strong style="color:inherit">Metric gaps</strong>${gaps}</div>` : ""}
+      <div class="${cls.hook}" style="margin-top:10px">Angle: ${esc(p.angle || "")} · Format: ${esc(p.format || "")}${p.library_id ? ` · Library ID: ${esc(p.library_id)}` : ""}</div>
+      <div class="${cls.actions}">${openBtn}<button type="button" id="${DOM.copy}">Copy citation</button></div>`;
+    const btn = $(DOM.copy);
+    if (btn)
       btn.onclick = () => {
-        const line = `${p.title} | ${p.angle} | ${p.format} | ${p.example_url || p.embed?.external_url || ""} | confidence:${p.confidence}`;
-        navigator.clipboard.writeText(line);
+        navigator.clipboard.writeText(
+          `${p.title} | ${p.angle} | ${p.format} | ${p.example_url || p.embed?.external_url || ""} | ${p.confidence} | size:${sm.label}`
+        );
         btn.textContent = "Copied";
       };
-    }
     draw();
   }
 
   function render() {
     state.filtered = filterPoints();
-    document.getElementById("count").textContent =
+    state.layout = buildLayout(state.data, state.filtered);
+    $(DOM.count).textContent =
       `${state.filtered.length.toLocaleString()} / ${state.data.count.toLocaleString()}`;
     draw();
   }
 
-  fetch("khc-creative-catalogue.json")
+  fetch(CATALOGUE_URL)
     .then((r) => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     })
     .then((data) => {
       state.data = data;
-      renderShell();
+      bootUI();
       render();
     })
     .catch((err) => {
-      document.getElementById("app").innerHTML =
-        `<p style="color:#8a8f98;padding:40px">Failed to load catalogue: ${esc(err.message)}</p>`;
+      const el = $(DOM.detail);
+      if (el)
+        el.innerHTML = `<p class="empty">Catalogue failed to load (${esc(err.message)}). Ensure <a href="${CATALOGUE_URL}">${CATALOGUE_URL}</a> is deployed beside this page.</p>`;
     });
-  </script>
+})();
+
+</script>
 </body>
 </html>
