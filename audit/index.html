@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KHC · Strategy & growth-stack audit</title>
+  <meta name="description" content="Tutorletics-depth Growth Labs strategy audit for Keystone Horizon Collective — keywords, Meta Ad Library, creative map, SEO, workflow addendum." />
+  <meta name="theme-color" content="#0c1410" />
+  <link rel="icon" href="https://beniskillen.github.io/keystone-horizon/assets/brand/khc-crest-plate.svg" type="image/svg+xml" />
+  <link rel="preload" href="https://beniskillen.github.io/keystone-horizon/assets/fonts/satoshi-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="https://beniskillen.github.io/keystone-horizon/assets/fonts/instrument-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="https://beniskillen.github.io/keystone-horizon/css/site.css" />
+  <style>
+    .table-wrap{overflow-x:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}
+    table.audit{width:100%;border-collapse:collapse;font-size:13.5px}
+    table.audit th,table.audit td{text-align:left;vertical-align:top;padding:11px 13px;border-bottom:1px solid var(--line)}
+    table.audit th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);font-weight:500;background:rgba(143,176,200,.06)}
+    table.audit tr:last-child td{border-bottom:0}
+    .section.paper table.audit th{color:#5a7a92;background:rgba(20,28,37,.04)}
+    .section.paper table.audit th,.section.paper table.audit td{border-color:rgba(20,28,37,.1)}
+    .money-strip,.dial-grid,.kw-bars,.meta-grid,.viz-grid{display:grid;gap:12px;margin-top:24px}
+    .money-strip{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+    .money-strip article,.dial{border:1px solid var(--line);border-radius:14px;padding:14px}
+    .money-strip .idx,.dial .idx{display:block;margin-bottom:6px}
+    .money-strip strong,.dial strong{font-size:22px;letter-spacing:-.03em;display:block}
+    .money-strip p,.dial p{margin:6px 0 0;color:var(--mute);font-size:12.5px}
+    .section.paper .money-strip article,.section.paper .dial{border-color:rgba(20,28,37,.1)}
+    .section.paper .money-strip p,.section.paper .dial p{color:rgba(20,28,37,.62)}
+    .dial-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+    .dial strong{font-size:26px}
+    .kw-bars{grid-template-columns:1fr;gap:8px}
+    .kw-row{display:grid;grid-template-columns:minmax(140px,220px) 1fr 64px;gap:10px;align-items:center;font-size:13px}
+    .kw-track{height:10px;border-radius:999px;background:rgba(143,176,200,.12);overflow:hidden}
+    .section.paper .kw-track{background:rgba(20,28,37,.08)}
+    .kw-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#8fb0c8,#c9a66b)}
+    .kw-vol{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+    .section.paper .kw-vol{color:rgba(20,28,37,.62)}
+    .bubble-wrap{position:relative;height:min(420px,70vw);border:1px solid var(--line);border-radius:16px;margin-top:24px;background:
+      linear-gradient(to right,rgba(143,176,200,.08) 1px,transparent 1px) 0 0/25% 100%,
+      linear-gradient(to top,rgba(143,176,200,.08) 1px,transparent 1px) 0 0/100% 25%,
+      radial-gradient(ellipse at 30% 40%,rgba(201,166,107,.08),transparent 55%);
+      overflow:hidden}
+    .section.paper .bubble-wrap{border-color:rgba(20,28,37,.12);background:
+      linear-gradient(to right,rgba(20,28,37,.06) 1px,transparent 1px) 0 0/25% 100%,
+      linear-gradient(to top,rgba(20,28,37,.06) 1px,transparent 1px) 0 0/100% 25%,
+      radial-gradient(ellipse at 30% 40%,rgba(201,166,107,.1),transparent 55%)}
+    .bubble{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:11px;line-height:1.25;color:#0c1410;background:rgba(143,176,200,.85);border:1px solid rgba(12,20,16,.2);transform:translate(-50%,-50%);cursor:default;transition:transform .25s ease,box-shadow .25s ease}
+    .bubble:hover{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2}
+    .bubble.owned{background:rgba(201,166,107,.9)}
+    .bubble.comp{background:rgba(143,176,200,.75)}
+    .bubble.sparse{background:rgba(232,220,200,.9)}
+    .axis-label{position:absolute;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+    .section.paper .axis-label{color:rgba(20,28,37,.5)}
+    .axis-x{bottom:10px;left:50%;transform:translateX(-50%)}
+    .axis-y{top:50%;left:8px;transform:translateY(-50%) rotate(-90deg);transform-origin:left center}
+    .meta-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+    .meta-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.15)}
+    .section.paper .meta-card{border-color:rgba(20,28,37,.12);background:#fff}
+    .meta-card img{width:100%;height:180px;object-fit:cover;display:block;background:#111}
+    .meta-card .cap{padding:12px 14px}
+    .meta-card .cap strong{display:block;margin-bottom:4px}
+    .meta-card .cap p{margin:0;color:var(--mute);font-size:12.5px}
+    .section.paper .meta-card .cap p{color:rgba(20,28,37,.62)}
+    .flow-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:24px}
+    .flow-col{border:1px solid var(--line);border-radius:14px;padding:14px}
+    .section.paper .flow-col{border-color:rgba(20,28,37,.12)}
+    .flow-col .idx{margin-bottom:8px}
+    .flow-col ul{margin:0;padding:0;list-style:none}
+    .flow-col li{font-size:12.5px;padding:6px 0;border-bottom:1px solid rgba(143,176,200,.15);color:var(--mute)}
+    .section.paper .flow-col li{border-color:rgba(20,28,37,.08);color:rgba(20,28,37,.7)}
+    .flow-col li:last-child{border-bottom:0}
+    .nav-mini{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+    .nav-mini a{font-size:12px;color:var(--blue);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+    .foot-note{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+    .score-bar{height:6px;border-radius:999px;background:rgba(143,176,200,.15);margin-top:8px;overflow:hidden}
+    .score-bar>i{display:block;height:100%;background:#8fb0c8}
+    .callout{margin:20px 0;padding:14px 16px;border-left:3px solid var(--blue);background:rgba(143,176,200,.08);border-radius:0 12px 12px 0;font-size:14px}
+    .section.paper .callout{background:rgba(20,28,37,.04);border-color:#5a7a92}
+
+    /* Embedded creative market map */
+    .cmap-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.95fr);gap:14px;margin-top:24px}
+    @media(max-width:980px){.cmap-layout{grid-template-columns:1fr}}
+    .cmap-card{border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.22);overflow:hidden}
+    .section.paper .cmap-card{border-color:rgba(20,28,37,.12);background:#fff}
+    .cmap-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}
+    .section.paper .cmap-toolbar{border-color:rgba(20,28,37,.1)}
+    .cmap-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+    .section.paper .cmap-seg{border-color:rgba(20,28,37,.14)}
+    .cmap-seg button{appearance:none;border:0;background:transparent;color:var(--mute);padding:7px 11px;font:500 11px inherit;cursor:pointer}
+    .section.paper .cmap-seg button{color:rgba(20,28,37,.55)}
+    .cmap-seg button.on{background:var(--blue);color:#0c1410}
+    .section.paper .cmap-seg button.on{background:#5a7a92;color:#fff}
+    .cmap-chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);max-height:88px;overflow:auto}
+    .section.paper .cmap-chips{border-color:rgba(20,28,37,.1)}
+    .cmap-chip{border:1px solid var(--line);background:transparent;color:var(--mute);font:500 11px inherit;padding:4px 9px;cursor:pointer;border-radius:999px}
+    .section.paper .cmap-chip{border-color:rgba(20,28,37,.14);color:rgba(20,28,37,.55)}
+    .cmap-chip.on{color:var(--blue);border-color:var(--blue);background:rgba(143,176,200,.12)}
+    .section.paper .cmap-chip.on{color:#5a7a92;border-color:#5a7a92;background:rgba(90,122,146,.1)}
+    .cmap-map-wrap{position:relative;height:min(560px,70vh);background:rgba(12,20,16,.55)}
+    .section.paper .cmap-map-wrap{background:#f7f5ef}
+    .cmap-map-wrap canvas{width:100%;height:100%;display:block;cursor:pointer}
+    .cmap-caption{padding:10px 12px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+    .section.paper .cmap-caption{color:rgba(20,28,37,.55);border-color:rgba(20,28,37,.1)}
+    .cmap-detail{padding:14px;min-height:560px}
+    .cmap-detail .empty{color:var(--mute);font-size:13px;margin-top:36px;line-height:1.5}
+    .section.paper .cmap-detail .empty{color:rgba(20,28,37,.55)}
+    .cmap-embed{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0a100c;margin-bottom:12px;min-height:150px}
+    .section.paper .cmap-embed{border-color:rgba(20,28,37,.12);background:#111}
+    .cmap-embed img{width:100%;max-height:200px;object-fit:cover;display:block}
+    .cmap-embed iframe{width:100%;height:200px;border:0}
+    .cmap-embed .kw-card{padding:16px;background:linear-gradient(160deg,rgba(143,176,200,.15),transparent)}
+    .cmap-embed .kw-card strong{display:block;font-size:17px;letter-spacing:-.02em;margin-bottom:6px}
+    .cmap-embed .fallback{padding:24px 14px;text-align:center;color:var(--mute);font-size:13px}
+    .cmap-pill{display:inline-block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+    .section.paper .cmap-pill{color:#5a7a92}
+    .cmap-detail h3{font-size:16px;margin:0 0 6px;font-weight:500;letter-spacing:-.02em;line-height:1.35}
+    .cmap-hook,.cmap-channel{margin:0 0 10px;color:var(--mute);font-size:13px}
+    .section.paper .cmap-hook,.section.paper .cmap-channel{color:rgba(20,28,37,.55)}
+    .cmap-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+    .cmap-stat{border:1px solid var(--line);border-radius:12px;padding:10px}
+    .section.paper .cmap-stat{border-color:rgba(20,28,37,.1)}
+    .cmap-stat span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+    .section.paper .cmap-stat span{color:rgba(20,28,37,.5)}
+    .cmap-stat strong{font-size:15px;letter-spacing:-.02em}
+    .cmap-stat strong.muted{color:var(--mute);font-size:12px;font-weight:400}
+    .section.paper .cmap-stat strong.muted{color:rgba(20,28,37,.5)}
+    .cmap-label{margin:16px 0 8px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+    .section.paper .cmap-label{color:rgba(20,28,37,.5)}
+    .cmap-why{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+    .section.paper .cmap-why{border-color:rgba(20,28,37,.1)}
+    .cmap-why strong{display:block;font-size:13px;margin-bottom:2px}
+    .cmap-why p{margin:0;font-size:12px;color:var(--mute)}
+    .section.paper .cmap-why p{color:rgba(20,28,37,.55)}
+    .cmap-eng{width:100%;border-collapse:collapse;font-size:12px}
+    .cmap-eng th,.cmap-eng td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
+    .section.paper .cmap-eng th,.section.paper .cmap-eng td{border-color:rgba(20,28,37,.1)}
+    .cmap-eng th{color:var(--mute);font-weight:400;width:45%}
+    .section.paper .cmap-eng th{color:rgba(20,28,37,.5)}
+    .cmap-gap{margin:12px 0;padding:10px 12px;border-left:3px solid var(--blue);background:rgba(143,176,200,.08);border-radius:0 12px 12px 0;font-size:12px;color:var(--mute)}
+    .section.paper .cmap-gap{background:rgba(20,28,37,.04);border-color:#5a7a92;color:rgba(20,28,37,.62)}
+    .cmap-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .cmap-actions a,.cmap-actions button{border:1px solid var(--line);background:transparent;color:inherit;padding:8px 12px;font:500 12px inherit;border-radius:999px;cursor:pointer}
+    .section.paper .cmap-actions a,.section.paper .cmap-actions button{border-color:rgba(20,28,37,.14)}
+    .cmap-count{margin-left:auto;font-size:12px;color:var(--mute)}
+    .section.paper .cmap-count{color:rgba(20,28,37,.55)}
+    .pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:24px}
+    .pack-grid article{border:1px solid var(--line);border-radius:14px;padding:14px}
+    .section.paper .pack-grid article{border-color:rgba(20,28,37,.12)}
+    .pack-grid .idx{display:block;margin-bottom:6px}
+    .pack-grid strong{display:block;margin-bottom:4px}
+    .pack-grid p{margin:0;color:var(--mute);font-size:13px}
+    .section.paper .pack-grid p{color:rgba(20,28,37,.62)}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <nav class="pill" aria-label="Primary">
+      <a class="brand" href="https://beniskillen.github.io/keystone-horizon/" aria-label="Keystone Horizon Collective">
+        <img src="https://beniskillen.github.io/keystone-horizon/assets/brand/khc-mark.svg" alt="" width="61" height="30" />
+      </a>
+      <div class="pill-links">
+        <a class="pill-link" href="#money">Money</a>
+        <a class="pill-link" href="#keywords">Keywords</a>
+        <a class="pill-link" href="#creative-map">Map</a>
+        <a class="pill-link" href="#creative">Creative</a>
+        <a class="pill-link" href="#meta">Meta</a>
+        <a class="pill-link" href="#workflows">Workflows</a>
+      </div>
+      <a class="pill-cta" href="khc-audit-report.md">Markdown</a>
+      <button class="menu" type="button" aria-expanded="false" aria-label="Menu"><span></span><span></span></button>
+    </nav>
+  </header>
+
+  <section class="section" id="main">
+    <div class="wrap">
+      <span class="chip">Draft · growth-labs-strategy-report · Tutorletics-depth research</span>
+      <p class="kicker">Growth Labs · 18 Dec 2026 · Australia/Sydney</p>
+      <h1>Strategy &amp; growth-stack <em>audit.</em></h1>
+      <p class="lede">Year goal: measurable investor-acquisition engine — warm first, one mechanic second, paid last. North Star ≥ AUD $30,000 by 28 May 2027. Research layer executed: Keyword Planner, Meta Ad Library, creative map, website audit, workflow addendum.</p>
+      <div class="callout"><strong>Prior miss:</strong> skill already required Planner + Meta + outlier map + discoverability. First delivery stopped after GHL baselines. This rebuild runs Sequence steps 2–3 and 6.</div>
+      <div class="nav-mini">
+        <a href="#money">Money</a><a href="#journey">Journey</a><a href="#engines">Engines</a><a href="#modules">Scope</a>
+        <a href="#audit">Dials + SEO</a><a href="#competitors">Competitors</a><a href="#keywords">Keywords</a>
+        <a href="#creative">Creative</a><a href="#creative-map">Interactive map</a><a href="#creative-pack">Pack</a><a href="#meta">Meta evidence</a><a href="#workflows">Workflows</a>
+        <a href="#experiment">30-day</a><a href="#decisions">Decisions</a>
+        <a href="khc-workflow-addendum.md">Workflow addendum</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>299 contacts</span><span><em>0</em> won</span><span>0 Meta ads</span><span>2,900 villa for sale</span><span>880 Tabanan</span><span>~470 bali property ads</span><span>$499 D10</span><span>20 workflows</span>
+      <span>299 contacts</span><span><em>0</em> won</span><span>0 Meta ads</span><span>2,900 villa for sale</span><span>880 Tabanan</span><span>~470 bali property ads</span><span>$499 D10</span><span>20 workflows</span>
+    </div>
+  </div>
+
+  <section class="section paper" id="money" data-chapter="Money">
+    <div class="wrap">
+      <p class="kicker">Money board</p>
+      <h2>Observed stock. No invented <em>CAC.</em></h2>
+      <div class="money-strip">
+        <article><span class="idx">Contacts</span><strong>299</strong><p>GHL · 18 Dec</p></article>
+        <article><span class="idx">Opportunities</span><strong>291</strong><p>226 open · 65 lost · 0 won</p></article>
+        <article><span class="idx">Form leads</span><strong>0</strong><p>Four forms checked</p></article>
+        <article><span class="idx">Meta ads</span><strong>0</strong><p>Kiss/KHC AU+ID</p></article>
+        <article><span class="idx">CPL</span><strong>N/A</strong><p>$0 measured media</p></article>
+        <article><span class="idx">CAC</span><strong>?</strong><p>Until verified pays</p></article>
+        <article><span class="idx">D10 LTV</span><strong>$499</strong><p>Lifetime · no refunds</p></article>
+        <article><span class="idx">Churn</span><strong>0*</strong><p>*Ceiling for D10</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="journey" data-chapter="Journey">
+    <div class="wrap">
+      <p class="kicker">Today vs proposed</p>
+      <h2>Community path is the proposed <em>mechanic.</em></h2>
+      <div class="table-wrap">
+        <table class="audit">
+          <thead><tr><th>Stage</th><th>Today</th><th>Proposed</th><th>Baseline</th></tr></thead>
+          <tbody>
+            <tr><td>Awareness</td><td>Warm · 4 social · 0 Meta ads</td><td>Cleared warm after hold</td><td>Kiss Meta = empty</td></tr>
+            <tr><td>Consideration</td><td>Forms 0</td><td>One resource → opt-in</td><td>0 form</td></tr>
+            <tr><td>Evaluation</td><td>Community built</td><td>Joined → Lesson 1 → Finished</td><td>Unproven events</td></tr>
+            <tr><td>Purchase</td><td>Manual · Stripe open</td><td>Payment Pending → verify</td><td>0 won</td></tr>
+            <tr><td>Delivery</td><td>D10 channel</td><td>Welcome same day</td><td>Untested</td></tr>
+            <tr><td>Advocacy</td><td>Updates channel</td><td>Referral source tag</td><td>Unknown</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section paper" id="engines" data-chapter="Engines">
+    <div class="wrap">
+      <p class="kicker">Deiss five value engines</p>
+      <h2>Gap vs proposed <em>instrumentation.</em></h2>
+      <div class="table-wrap">
+        <table class="audit">
+          <thead><tr><th>Engine</th><th>Today gap</th><th>Proposed</th><th>Owner</th></tr></thead>
+          <tbody>
+            <tr><td>1 Demand</td><td>Hold · no Meta history</td><td>Source tag · people log</td><td>Conrad / Chris</td></tr>
+            <tr><td>2 Education</td><td>Built · unproven</td><td>Joined → Lesson 1 → Finished</td><td>Ben / Conrad</td></tr>
+            <tr><td>3 Sales</td><td>Calendars · form 0</td><td>Booked vs held vs outcome</td><td>Conrad / Chris</td></tr>
+            <tr><td>4 Delivery</td><td>Stripe open</td><td>Pending → Won after verify</td><td>Conrad</td></tr>
+            <tr><td>5 Advocacy</td><td>No referral KPI</td><td>Referral source tag</td><td>Chris / Conrad</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="modules" data-chapter="Modules">
+    <div class="wrap">
+      <p class="kicker">Scope · upfront vs ongoing</p>
+      <h2>Community-first <em>delivery.</em></h2>
+      <p class="lede">Signed phased build governs. Goals $9k/$3k superseded. Jan–May instalments Proposed.</p>
+      <ul class="marks">
+        <li><strong>Compliance gate</strong><span>Unlocks outbound</span></li>
+        <li><strong>CRM + pipeline</strong><span>299 / 291 · 0 won</span></li>
+        <li><strong>Community + course</strong><span>Phase 2 substitute candidate</span></li>
+        <li><strong>Warm pilot</strong><span>200/20 · not authorised</span></li>
+        <li><strong>Lean capture + email</strong><span>Verify domain pending</span></li>
+        <li><strong>Paid Meta/Google</strong><span>May · after warm CAC only</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section paper" id="audit" data-chapter="Audit">
+    <div class="wrap">
+      <p class="kicker">Presence dials + website / SEO</p>
+      <h2>Mean ≈ <em>42 / 100.</em> PSI blocked.</h2>
+      <div class="callout">SOURCE-NOTE: PageSpeed Insights API returned <strong>429 quota exceeded</strong> (project 583797351490). Manual SEO used. DuckDuckGo HTML SERP returned empty this run.</div>
+      <div class="dial-grid">
+        <div class="dial"><span class="idx">Brand</span><strong>72</strong><div class="score-bar"><i style="width:72%"></i></div></div>
+        <div class="dial"><span class="idx">Conversion</span><strong>18</strong><div class="score-bar"><i style="width:18%"></i></div></div>
+        <div class="dial"><span class="idx">Tech SEO</span><strong>35</strong><div class="score-bar"><i style="width:35%"></i></div></div>
+        <div class="dial"><span class="idx">Discover</span><strong>15</strong><div class="score-bar"><i style="width:15%"></i></div></div>
+        <div class="dial"><span class="idx">Community</span><strong>70</strong><div class="score-bar"><i style="width:70%"></i></div></div>
+        <div class="dial"><span class="idx">CRM design</span><strong>68</strong><div class="score-bar"><i style="width:68%"></i></div></div>
+        <div class="dial"><span class="idx">CRM data</span><strong>35</strong><div class="score-bar"><i style="width:35%"></i></div></div>
+        <div class="dial"><span class="idx">Booking</span><strong>65</strong><div class="score-bar"><i style="width:65%"></i></div></div>
+        <div class="dial"><span class="idx">Email</span><strong>22</strong><div class="score-bar"><i style="width:22%"></i></div></div>
+        <div class="dial"><span class="idx">Creative perf</span><strong>25</strong><div class="score-bar"><i style="width:25%"></i></div></div>
+        <div class="dial"><span class="idx">Paid ready</span><strong>5</strong><div class="score-bar"><i style="width:5%"></i></div></div>
+        <div class="dial"><span class="idx">Compliance</span><strong>55</strong><div class="score-bar"><i style="width:55%"></i></div></div>
+      </div>
+      <div class="table-wrap" style="margin-top:28px">
+        <table class="audit">
+          <thead><tr><th>SEO check</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Titles + meta + H1 on key pages</td><td>Pass (index, offerings, stack, method, areas, operators)</td></tr>
+            <tr><td>robots.txt / sitemap.xml</td><td><strong>404</strong> on GitHub Pages</td></tr>
+            <tr><td>Forms → GHL</td><td>0 submissions</td></tr>
+            <tr><td>Brand residual</td><td>“Kayra” still in public copy</td></tr>
+            <tr><td>Research microsite</td><td>Live · separate strength</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="competitors" data-chapter="Competitors">
+    <div class="wrap">
+      <p class="kicker">Competitor pack</p>
+      <h2>Three leaders + hyperlocal + <em>Kiss empty.</em></h2>
+      <div class="table-wrap">
+        <table class="audit">
+          <thead><tr><th>Slot</th><th>Who</th><th>Money model</th><th>Take</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Pertama · PW · Nature · AmaraEstate</td><td>Yield/occupancy → sale → managed</td><td>Stay after build; never arrivals as IRR</td></tr>
+            <tr><td>2</td><td>Wylder · ELLE · Balimmo</td><td>Fractional / free webinar</td><td>Own education via rights, not yield spam</td></tr>
+            <tr><td>3</td><td>Bali Property Scout · PT PMA sellers</td><td>Compliance / incorporation</td><td>Counsel-safe path; not cheap PMA shop</td></tr>
+            <tr><td>Hyperlocal</td><td>Canggu / Seminyak desks</td><td>Call → deposit</td><td>Tabanan file over loudest suburb</td></tr>
+            <tr><td>Named</td><td>Kiss Homestay</td><td>—</td><td><strong>0 Meta ads</strong> AU/ID</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section paper" id="keywords" data-chapter="Keywords">
+    <div class="wrap">
+      <p class="kicker">Google Keyword Planner · CID 621-262-0003 · AU</p>
+      <h2>Official volumes. Listing intent <em>dominates.</em></h2>
+      <p class="lede">Full CSV: <a href="assets/keywords/khc-keyword-map.csv">khc-keyword-map.csv</a>. Drive Sheet not uploaded (no Drive write this task).</p>
+      <div class="kw-bars" aria-label="Keyword volume bars">
+        <div class="kw-row"><span>villa for sale bali</span><div class="kw-track"><div class="kw-fill" style="width:100%"></div></div><span class="kw-vol">2,900</span></div>
+        <div class="kw-row"><span>tabanan bali</span><div class="kw-track"><div class="kw-fill" style="width:30%"></div></div><span class="kw-vol">880</span></div>
+        <div class="kw-row"><span>purchase villa in bali</span><div class="kw-track"><div class="kw-fill" style="width:25%"></div></div><span class="kw-vol">720</span></div>
+        <div class="kw-row"><span>buying property in bali</span><div class="kw-track"><div class="kw-fill" style="width:13%"></div></div><span class="kw-vol">390</span></div>
+        <div class="kw-row"><span>buying house in bali</span><div class="kw-track"><div class="kw-fill" style="width:13%"></div></div><span class="kw-vol">390</span></div>
+        <div class="kw-row"><span>rental properties in bali</span><div class="kw-track"><div class="kw-fill" style="width:9%"></div></div><span class="kw-vol">260</span></div>
+        <div class="kw-row"><span>bali property investment</span><div class="kw-track"><div class="kw-fill" style="width:7%"></div></div><span class="kw-vol">210</span></div>
+        <div class="kw-row"><span>leasehold bali</span><div class="kw-track"><div class="kw-fill" style="width:6%"></div></div><span class="kw-vol">170</span></div>
+        <div class="kw-row"><span>invest in bali</span><div class="kw-track"><div class="kw-fill" style="width:5%"></div></div><span class="kw-vol">140</span></div>
+        <div class="kw-row"><span>canggu villa for sale</span><div class="kw-track"><div class="kw-fill" style="width:4%"></div></div><span class="kw-vol">110</span></div>
+        <div class="kw-row"><span>…for foreigners</span><div class="kw-track"><div class="kw-fill" style="width:2.4%"></div></div><span class="kw-vol">70</span></div>
+        <div class="kw-row"><span>pt pma bali</span><div class="kw-track"><div class="kw-fill" style="width:1.4%"></div></div><span class="kw-vol">40</span></div>
+        <div class="kw-row"><span>bali villa investment</span><div class="kw-track"><div class="kw-fill" style="width:1%"></div></div><span class="kw-vol">30</span></div>
+      </div>
+      <p style="margin-top:18px;color:rgba(20,28,37,.62);font-size:13px">SEO play: capture foreigners / leasehold / PT PMA / Tabanan with counsel-safe pages. Treat 2.9k listing head-term as paid/partner territory after compliance.</p>
+    </div>
+  </section>
+
+
+  <section class="section navy" id="creative-map" data-chapter="Map">
+    <div class="wrap">
+      <p class="kicker">Creative market map · ~2,072 points</p>
+      <h2>Click a bubble. See the <em>example</em> and the stats we captured.</h2>
+      <p class="lede">Interaction matches the Growth Labs content map. Brand chrome is Keystone Horizon. Missing impressions are labelled Not public — never invented. Data: <a href="khc-creative-catalogue.json">khc-creative-catalogue.json</a>.</p>
+      <div class="cmap-layout">
+        <section class="cmap-card">
+          <div class="cmap-toolbar">
+            <div class="cmap-seg" id="cmapFmt"></div>
+            <div class="cmap-seg" id="cmapSize"></div>
+            <div class="cmap-seg" id="cmapConf">
+              <button type="button" data-conf="all" class="on">All</button>
+              <button type="button" data-conf="high">High</button>
+              <button type="button" data-conf="medium">Medium</button>
+              <button type="button" data-conf="low">Low</button>
+            </div>
+            <span class="cmap-count">Showing <span id="cmapCount">—</span></span>
+          </div>
+          <div class="cmap-chips" id="cmapChips"></div>
+          <div class="cmap-map-wrap"><canvas id="cmapCanvas" width="1200" height="720" aria-label="KHC creative market bubble map"></canvas></div>
+          <p class="cmap-caption">Blue = observed (Meta Ad Library, Keyword Planner, owned pages). Muted = adaptations or briefs. Size follows the selected metric.</p>
+        </section>
+        <aside class="cmap-card cmap-detail" id="cmapDetail">
+          <p class="empty">Pick a bubble — the embedded example, angle, and engagement table open here.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section paper" id="creative-pack" data-chapter="Pack">
+    <div class="wrap">
+      <p class="kicker">Creative pack index</p>
+      <h2>One page holds the <em>report</em>, map, and data.</h2>
+      <div class="pack-grid">
+        <article><span class="idx">01 Map</span><strong>Interactive bubbles</strong><p>This page · <a href="#creative-map">#creative-map</a>. Standalone mirror: <a href="khc-creative-market-map.html">khc-creative-market-map.html</a>.</p></article>
+        <article><span class="idx">02 Catalogue</span><strong>~2,072 points</strong><p><a href="khc-creative-catalogue.json">khc-creative-catalogue.json</a> — metrics, gaps, embeds, why cards.</p></article>
+        <article><span class="idx">03 Keywords</span><strong>Planner CSV</strong><p><a href="assets/keywords/khc-keyword-map.csv">khc-keyword-map.csv</a> · CID 621-262-0003.</p></article>
+        <article><span class="idx">04 Meta</span><strong>Ad Library captures</strong><p><a href="assets/meta/">assets/meta/</a> — screenshots used as embeds.</p></article>
+        <article><span class="idx">05 Policy</span><strong>No invented stats</strong><p>Meta impressions Not public · keyword volumes measured · owned pageviews Not public · GHL form leads 0.</p></article>
+        <article><span class="idx">06 Standard</span><strong>Content-map UX</strong><p><a href="https://growth-labs-content-map.vercel.app/" target="_blank" rel="noopener">growth-labs-content-map.vercel.app</a></p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="creative" data-chapter="Creative">
+    <div class="wrap">
+      <p class="kicker">Creative intelligence</p>
+      <h2>Owned narrative strong. Distribution <em>pre-baseline.</em></h2>
+      <p class="lede">Summary board below. Full interactive catalogue with embeds and measured stats: <a href="#creative-map">Creative market map</a>.</p>
+      <div class="bubble-wrap" aria-label="Creative angle bubble map">
+        <span class="axis-label axis-x">Theme → corridor / ops / rights / yield</span>
+        <span class="axis-label axis-y">Hook intensity</span>
+        <div class="bubble comp" style="left:18%;top:22%;width:72px;height:72px">Yield arb<br/>Pertama</div>
+        <div class="bubble comp" style="left:28%;top:30%;width:64px;height:64px">Fractional<br/>Wylder</div>
+        <div class="bubble comp" style="left:22%;top:48%;width:58px;height:58px">Free guide</div>
+        <div class="bubble sparse" style="left:48%;top:28%;width:70px;height:70px">Rights edu<br/>AU thin</div>
+        <div class="bubble owned" style="left:52%;top:42%;width:78px;height:78px">M3 Rights<br/>questions</div>
+        <div class="bubble owned" style="left:58%;top:58%;width:66px;height:66px">M2 Whole<br/>cost</div>
+        <div class="bubble owned" style="left:68%;top:36%;width:74px;height:74px">One operator<br/>stack</div>
+        <div class="bubble owned" style="left:78%;top:55%;width:62px;height:62px">Tabanan<br/>file</div>
+        <div class="bubble comp" style="left:82%;top:24%;width:56px;height:56px">Canggu<br/>urgency</div>
+        <div class="bubble owned" style="left:72%;top:72%;width:60px;height:60px">Stay / ops<br/>proof</div>
+        <div class="bubble sparse" style="left:40%;top:70%;width:54px;height:54px">PT PMA<br/>AU sparse</div>
+        <div class="bubble owned" style="left:36%;top:52%;width:58px;height:58px">Decision<br/>Guide</div>
+      </div>
+      <div class="table-wrap">
+        <table class="audit">
+          <thead><tr><th>KHC asset</th><th>Performance signal</th></tr></thead>
+          <tbody>
+            <tr><td>Sample site + research microsite</td><td>0 GHL form leads · strong IA</td></tr>
+            <tr><td>Community / course / D10</td><td>Built · 0 Closed-Won</td></tr>
+            <tr><td>Social Planner (4 accounts)</td><td>Connected · no post metrics via MCP</td></tr>
+            <tr><td>Meta / Kiss ads</td><td><strong>Zero</strong> active AU+ID</td></tr>
+            <tr><td>M1–M6 pillars</td><td>Quality high · lift untested</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section navy" id="meta" data-chapter="Meta">
+    <div class="wrap">
+      <p class="kicker">Meta Ad Library · AU (+ ID) · 17 Dec 2026</p>
+      <h2>Competitor creative <em>evidence.</em></h2>
+      <div class="meta-grid">
+        <article class="meta-card">
+          <img src="assets/meta/meta-ad-library-bali-villa-investment-1.png" alt="Meta Ad Library grid for bali villa investment AU" />
+          <div class="cap"><strong>bali villa investment · ~200</strong><p>Yield, fractional, occupancy proof, free guides</p></div>
+        </article>
+        <article class="meta-card">
+          <img src="assets/meta/meta-ad-library-bali-property-1.png" alt="Meta Ad Library grid for bali property AU" />
+          <div class="cap"><strong>bali property · ~470</strong><p>Pertama long-running · AU vs Bali yield framing</p></div>
+        </article>
+        <article class="meta-card">
+          <img src="assets/meta/meta-ad-library-foreign-ownership-bali-1.png" alt="Meta Ad Library foreign ownership bali" />
+          <div class="cap"><strong>foreign ownership · ~11</strong><p>Education whitespace in AU</p></div>
+        </article>
+        <article class="meta-card">
+          <img src="assets/meta/meta-ad-library-pt-pma-1.png" alt="Meta Ad Library PT PMA" />
+          <div class="cap"><strong>PT PMA · ~24 AU</strong><p>Incorporation sellers + Lombok HGB pitches</p></div>
+        </article>
+        <article class="meta-card">
+          <img src="assets/meta/meta-ad-library-canggu-villa-1.png" alt="Meta Ad Library Canggu villa" />
+          <div class="cap"><strong>Canggu villa · ~170</strong><p>Corridor urgency · free call CTAs</p></div>
+        </article>
+        <article class="meta-card">
+          <img src="assets/meta/meta-ad-library-kiss-homestay-1.png" alt="Meta Ad Library Kiss Homestay empty" />
+          <div class="cap"><strong>Kiss Homestay</strong><p>No ads match — AU and ID</p></div>
+        </article>
+      </div>
+      <p style="margin-top:20px;color:var(--mute);font-size:13px">Free-style offers seen: guides, free consults, webinars, zoning check. Longest-running observed: Pertama from Feb 2026 (start date only; Meta hides spend).</p>
+    </div>
+  </section>
+
+  <section class="section paper" id="workflows" data-chapter="Workflows">
+    <div class="wrap">
+      <p class="kicker">Addendum · ChatGPT thread mapped to KHC</p>
+      <h2>Twenty workflows. Codify <em>throughput.</em></h2>
+      <p class="lede">Full map: <a href="khc-workflow-addendum.md">khc-workflow-addendum.md</a>. Thread: 20-workflow count = unvalidated hypothesis. Loop: Discover → Codify → Build → Evaluate → Deploy → Compound.</p>
+      <div class="flow-map">
+        <div class="flow-col"><span class="idx">Strategy</span><ul><li>Discovery</li><li>Planning</li><li>Performance</li></ul></div>
+        <div class="flow-col"><span class="idx">Demand</span><ul><li>Market intel</li><li>Content</li><li>Organic</li><li>Paid (later)</li><li>Nurture</li></ul></div>
+        <div class="flow-col"><span class="idx">Sales</span><ul><li>Qualify</li><li>Conversations</li><li>Convert</li></ul></div>
+        <div class="flow-col"><span class="idx">Fulfilment</span><ul><li>Onboard</li><li>Deliver</li><li>QA / release</li></ul></div>
+        <div class="flow-col"><span class="idx">Retention</span><ul><li>Success</li><li>Upsell</li><li>Referral</li></ul></div>
+        <div class="flow-col"><span class="idx">Operations</span><ul><li>Finance</li><li>People</li><li>Systems</li></ul></div>
+      </div>
+      <ul class="marks" style="margin-top:28px">
+        <li><strong>Build first after release</strong><span>Release gate · warm demand · payment verify · education events</span></li>
+        <li><strong>Defer</strong><span>Paid acquisition until pilot pass</span></li>
+        <li><strong>Keep living</strong><span>Week-4 Planner + Meta refresh on same URL</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="experiment" data-chapter="Experiment">
+    <div class="wrap">
+      <p class="kicker">30-day experiment</p>
+      <h2>After release only. Zero paid unless <em>approved.</em></h2>
+      <ul class="marks">
+        <li><strong>Hypothesis</strong><span>Warm → resource → community → Conrad → held calls</span></li>
+        <li><strong>Pass</strong><span>≥5 held or ≥1 verified pay</span></li>
+        <li><strong>Stop</strong><span>Compliance breach · spam · zero handoff in 10 days</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section paper" id="decisions" data-chapter="Decisions">
+    <div class="wrap">
+      <p class="kicker">Open decisions</p>
+      <h2>Eleven gates before the stack can <em>run.</em></h2>
+      <ol class="marks" style="list-style:decimal;padding-left:1.2em">
+        <li><strong>Mechanism</strong><span>Webinar vs community in writing</span></li>
+        <li><strong>Fees</strong><span>Jan–May + performance layer</span></li>
+        <li><strong>Email Verify</strong><span>Conversation Email</span></li>
+        <li><strong>Release</strong><span>Counsel · Privacy/Terms · landing</span></li>
+        <li><strong>Payment</strong><span>Stripe vs transfer</span></li>
+        <li><strong>Capture URL</strong><span>Netlify vs join</span></li>
+        <li><strong>Naming</strong><span>Kayra → Kraft</span></li>
+        <li><strong>Pilot list</strong><span>Conrad shortlist</span></li>
+        <li><strong>Living research</strong><span>Drive Sheet when approved</span></li>
+        <li><strong>$30k definition</strong><span>Qualifying funds</span></li>
+        <li><strong>Workflow taxonomy</strong><span>Adopt addendum v0.1</span></li>
+      </ol>
+      <p class="foot-note">Skill: growth-labs-strategy-report. Chrome: keystone-horizon. Full text: <a href="khc-audit-report.md">khc-audit-report.md</a> · Map: <a href="#creative-map">#creative-map</a> · Catalogue: <a href="khc-creative-catalogue.json">JSON</a> · Workflows: <a href="khc-workflow-addendum.md">khc-workflow-addendum.md</a>. Draft only · 18 Dec 2026.</p>
+    </div>
+  </section>
+
+  
+<script>
+(function () {
+  const CATALOGUE_URL = "khc-creative-catalogue.json";
+  const FORMATS = [
+    ["all", "All"],
+    ["shorts", "Shorts"],
+    ["carousel", "Carousels"],
+    ["google_keyword", "Search"],
+    ["tiktok", "TikTok"],
+    ["meta_ad", "Meta"],
+    ["owned_page", "Owned"],
+  ];
+  const SIZES = [
+    ["proxy", "Proxy"],
+    ["search", "Search vol"],
+    ["observed", "Observed"],
+  ];
+  const state = { data: null, format: "all", sizeMode: "proxy", angle: "all", conf: "all", filtered: [], selected: null };
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtNum = (n) => {
+    if (n == null || n === "") return null;
+    const x = Number(n);
+    if (!Number.isFinite(x)) return null;
+    if (x >= 1e6) return (x / 1e6).toFixed(x >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+    if (x >= 1e3) return (x / 1e3).toFixed(x >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "k";
+    return String(Math.round(x));
+  };
+  const displayStat = (stat) => {
+    if (!stat) return { text: "—", muted: true };
+    if (stat.value == null || stat.display === "Not public" || stat.display === "Not measured")
+      return { text: stat.display || "Not public", muted: true };
+    if (typeof stat.value === "number") return { text: fmtNum(stat.value) || String(stat.value), muted: false };
+    return { text: String(stat.display || stat.value), muted: false };
+  };
+  const radiusFor = (p, mode) => {
+    if (mode === "search") {
+      const v = p.metrics?.search_volume ?? p.avg_monthly_searches;
+      if (v == null) return 5;
+      return 5 + Math.min(40, Math.sqrt(v) * 0.7);
+    }
+    return 5 + ((p.proxy_score ?? 20) / 100) * 20;
+  };
+  const colorFor = (p) => {
+    if (p.tier === "observed" || p.confidence === "high") return "#8fb0c8";
+    if (p.confidence === "medium") return "#c9a66b";
+    return "#6b7280";
+  };
+
+  function filterPoints() {
+    return state.data.points.filter((p) => {
+      if (state.format !== "all" && p.format !== state.format) return false;
+      if (state.conf !== "all" && p.confidence !== state.conf) return false;
+      if (state.angle !== "all" && p.angle_id !== state.angle) return false;
+      if (state.sizeMode === "observed" && p.tier !== "observed") return false;
+      if (state.sizeMode === "search" && p.format !== "google_keyword") return false;
+      return true;
+    });
+  }
+
+  function bootUI() {
+    const fmt = document.getElementById("cmapFmt");
+    FORMATS.forEach(([id, label], i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = label; if (i === 0) b.className = "on";
+      b.onclick = () => { [...fmt.children].forEach((x) => x.classList.remove("on")); b.classList.add("on"); state.format = id; render(); };
+      fmt.appendChild(b);
+    });
+    const size = document.getElementById("cmapSize");
+    SIZES.forEach(([id, label], i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = label; if (i === 0) b.className = "on";
+      b.onclick = () => { [...size.children].forEach((x) => x.classList.remove("on")); b.classList.add("on"); state.sizeMode = id; render(); };
+      size.appendChild(b);
+    });
+    document.querySelectorAll("#cmapConf button").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll("#cmapConf button").forEach((x) => x.classList.remove("on"));
+        b.classList.add("on"); state.conf = b.dataset.conf; render();
+      };
+    });
+    const chips = document.getElementById("cmapChips");
+    const all = document.createElement("button");
+    all.className = "cmap-chip on"; all.textContent = "All angles";
+    all.onclick = () => { [...chips.children].forEach((c) => c.classList.remove("on")); all.classList.add("on"); state.angle = "all"; render(); };
+    chips.appendChild(all);
+    (state.data.angles || []).forEach((a) => {
+      const b = document.createElement("button");
+      b.className = "cmap-chip"; b.textContent = a.label;
+      b.onclick = () => { [...chips.children].forEach((c) => c.classList.remove("on")); b.classList.add("on"); state.angle = a.id; render(); };
+      chips.appendChild(b);
+    });
+    document.getElementById("cmapCanvas").addEventListener("click", onClick);
+    window.addEventListener("resize", draw);
+  }
+
+  function draw() {
+    const canvas = document.getElementById("cmapCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(143,176,200,.12)"; ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo((w * i) / 4, 0); ctx.lineTo((w * i) / 4, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, (h * i) / 4); ctx.lineTo(w, (h * i) / 4); ctx.stroke();
+    }
+    const ordered = [...state.filtered].sort((a, b) => radiusFor(a, state.sizeMode) - radiusFor(b, state.sizeMode));
+    for (const p of ordered) {
+      const x = p.x * w, y = p.y * h, r = radiusFor(p, state.sizeMode);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = colorFor(p); ctx.globalAlpha = 0.9; ctx.fill();
+      ctx.globalAlpha = 1; ctx.strokeStyle = "rgba(12,20,16,.35)"; ctx.lineWidth = 1; ctx.stroke();
+      const labelVal = state.sizeMode === "search" ? (p.metrics?.search_volume ?? p.avg_monthly_searches) : null;
+      if (r > 15 && labelVal != null) {
+        ctx.fillStyle = "#0c1410"; ctx.font = "500 10px Satoshi, system-ui, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(fmtNum(labelVal) || String(labelVal), x, y);
+      }
+    }
+    if (state.selected) {
+      const p = state.selected, x = p.x * w, y = p.y * h, r = radiusFor(p, state.sizeMode) + 3;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "#c9a66b"; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+  }
+
+  function onClick(e) {
+    const canvas = e.currentTarget;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    let hit = null, best = 1e9;
+    for (const p of state.filtered) {
+      const d = Math.hypot(p.x * w - x, p.y * h - y);
+      const r = radiusFor(p, state.sizeMode);
+      if (d < r + 3 && d < best) { best = d; hit = p; }
+    }
+    if (hit) showDetail(hit);
+  }
+
+  function renderEmbed(p) {
+    const e = p.embed || {};
+    if (e.type === "image" && e.src) return `<div class="cmap-embed"><img src="${esc(e.src)}" alt="${esc(e.title || "Creative")}" /></div>`;
+    if (e.type === "iframe" && e.src) return `<div class="cmap-embed"><iframe src="${esc(e.src)}" title="${esc(e.title || "Page")}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups"></iframe></div>`;
+    if (e.type === "keyword") return `<div class="cmap-embed"><div class="kw-card"><strong>${esc(e.keyword || p.title)}</strong><span style="color:var(--mute);font-size:12px">Google Keyword Planner · AU</span></div></div>`;
+    if (e.external_url) return `<div class="cmap-embed"><div class="fallback">Preview not cached.<br/><a href="${esc(e.external_url)}" target="_blank" rel="noopener">${esc(e.external_label || "Open example")}</a></div></div>`;
+    return `<div class="cmap-embed"><div class="fallback">No embed for this brief.</div></div>`;
+  }
+
+  function engRows(p) {
+    const m = p.metrics || {};
+    const rows = [
+      ["Views", m.views], ["Impressions", m.impressions], ["Likes", m.likes], ["Comments", m.comments],
+      ["Saves", m.saves], ["Shares", m.shares], ["Monthly searches", m.search_volume ?? p.avg_monthly_searches],
+      ["Followers at capture", m.followers_at_capture],
+    ];
+    if (p.observed_form_leads != null) rows.push(["GHL form leads", p.observed_form_leads]);
+    return rows.map(([label, val]) => {
+      const shown = val == null || val === "" ? "Not public" : (typeof val === "number" ? (fmtNum(val) || String(val)) : String(val));
+      const muted = val == null || val === "";
+      return `<tr><th>${esc(label)}</th><td style="${muted ? "color:var(--mute)" : ""}">${esc(shown)}</td></tr>`;
+    }).join("");
+  }
+
+  function showDetail(p) {
+    state.selected = p;
+    const s1 = displayStat(p.stat_primary), s2 = displayStat(p.stat_secondary), s3 = displayStat(p.stat_tertiary);
+    const eyebrow = `${p.tier || p.confidence || "item"} · ${p.platform || p.format || ""}`;
+    const why = (p.why_cards || []).map((c) => `<div class="cmap-why"><strong>${esc(c.title)}</strong><p>${esc(c.detail)}</p></div>`).join("")
+      || `<div class="cmap-why"><strong>Note</strong><p>${esc(p.why || "")}</p></div>`;
+    const gaps = (p.metrics_gaps || []).map((g) => `<div>• ${esc(g)}</div>`).join("");
+    const openBtn = (p.embed?.external_url || p.example_url)
+      ? `<a href="${esc(p.embed?.external_url || p.example_url)}" target="_blank" rel="noopener">${esc(p.embed?.external_label || "Open example")}</a>`
+      : "";
+    document.getElementById("cmapDetail").innerHTML = `
+      ${renderEmbed(p)}
+      ${p.embed?.note ? `<p class="cmap-hook">${esc(p.embed.note)}</p>` : ""}
+      <div class="cmap-pill">${esc(eyebrow)}</div>
+      <h3>${esc(p.title || p.hook || "")}</h3>
+      <p class="cmap-hook">Hook: “${esc(p.hook || p.title || "")}”</p>
+      <p class="cmap-channel">${esc(p.advertiser || p.channel || "")}</p>
+      <div class="cmap-stats">
+        <div class="cmap-stat"><span>${esc(p.stat_primary?.label || "Primary")}</span><strong class="${s1.muted ? "muted" : ""}">${esc(s1.text)}</strong></div>
+        <div class="cmap-stat"><span>${esc(p.stat_secondary?.label || "Secondary")}</span><strong class="${s2.muted ? "muted" : ""}">${esc(s2.text)}</strong></div>
+        <div class="cmap-stat"><span>${esc(p.stat_tertiary?.label || "Tertiary")}</span><strong class="${s3.muted ? "muted" : ""}">${esc(s3.text)}</strong></div>
+      </div>
+      <div class="cmap-label">Why this angle may travel</div>
+      ${why}
+      <div class="cmap-label">Engagement we captured</div>
+      <table class="cmap-eng">${engRows(p)}</table>
+      <p class="cmap-hook" style="margin-top:8px">${esc(p.engagement_footnote || "Blank fields mean the public page did not show that number when we captured it.")}</p>
+      ${gaps ? `<div class="cmap-gap"><strong style="color:inherit">Metric gaps</strong>${gaps}</div>` : ""}
+      <div class="cmap-hook" style="margin-top:10px">Angle: ${esc(p.angle || "")} · Format: ${esc(p.format || "")}${p.library_id ? ` · Library ID: ${esc(p.library_id)}` : ""}</div>
+      <div class="cmap-actions">${openBtn}<button type="button" id="cmapCopy">Copy citation</button></div>`;
+    const btn = document.getElementById("cmapCopy");
+    if (btn) btn.onclick = () => {
+      navigator.clipboard.writeText(`${p.title} | ${p.angle} | ${p.format} | ${p.example_url || p.embed?.external_url || ""} | ${p.confidence}`);
+      btn.textContent = "Copied";
+    };
+    draw();
+  }
+
+  function render() {
+    state.filtered = filterPoints();
+    document.getElementById("cmapCount").textContent =
+      `${state.filtered.length.toLocaleString()} / ${state.data.count.toLocaleString()}`;
+    draw();
+  }
+
+  fetch(CATALOGUE_URL)
+    .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then((data) => { state.data = data; bootUI(); render(); })
+    .catch((err) => {
+      const el = document.getElementById("cmapDetail");
+      if (el) el.innerHTML = `<p class="empty">Catalogue failed to load (${esc(err.message)}). Ensure <a href="${CATALOGUE_URL}">${CATALOGUE_URL}</a> is deployed beside this page.</p>`;
+    });
+})();
+</script>
+
+  <script src="https://beniskillen.github.io/keystone-horizon/js/site.js"></script>
+</body>
+</html>

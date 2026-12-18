@@ -1,0 +1,25 @@
+keyword,cluster,intent,geo_scope,avg_monthly_searches,cpc_aud_low,cpc_aud_high,competition,competition_index,source,notes
+villa for sale bali,Listing demand,Transactional,Australia,2900,0.17,1.47,MEDIUM,48,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · historical_metrics · 18 Dec 2026,Highest volume seed; listing intent
+purchase villa in bali,Listing demand,Transactional,Australia,720,0.22,2.01,MEDIUM,50,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,
+tabanan bali,Corridor / place,Informational,Australia,880,0.45,2.64,LOW,9,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,Place demand; content + land-file angle
+buying property in bali,Purchase education,Commercial,Australia,390,0.36,3.42,MEDIUM,42,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,
+buying house in bali,Purchase education,Commercial,Australia,390,0.11,1.02,MEDIUM,43,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,
+rental properties in bali,Yield / rental,Commercial,Australia,260,0.05,0.86,LOW,30,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,
+bali property investment,Investment,Commercial,Australia,210,0.93,3.61,LOW,29,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,Core investor cluster
+leasehold bali,Rights / title,Informational,Australia,170,0.19,1.79,MEDIUM,40,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,Education angle; claims-gated
+invest in bali,Investment,Commercial,Australia,140,1.49,5.25,LOW,31,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,High CPC
+canggu villa for sale,Hyperlocal listing,Transactional,Australia,110,0.19,1.46,MEDIUM,58,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,Competitive corridor
+buying property in bali for foreigners,Foreign buyer,Commercial,Australia,70,0.42,3.66,MEDIUM,40,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,KHC education fit
+pt pma bali,Structure / compliance,Informational,Australia,40,1.16,6.34,LOW,18,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,High CPC; sparse Meta competition in AU
+bali villa investment,Investment,Commercial,Australia,30,0.33,2.76,LOW,31,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,Exact brand-adjacent phrase; low volume
+bali real estate investment,Investment,Commercial,Australia,20,1.42,4.14,MEDIUM,36,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,
+bali property management,Ops / stay,Commercial,Australia,20,,,HIGH,67,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,High competition index; CPC blank in response
+foreign ownership indonesia,Rights / title,Informational,Australia,10,,,LOW,4,Google Ads Keyword Planner · Growth Labs CID 621-262-0003 · AU · 18 Dec 2026,
+foreign ownership bali,Rights / title,Informational,Australia,,,,,,Google Ads Keyword Planner · ideas · 18 Dec 2026,Returned in ideas without volume metrics
+tabanan land investment,Corridor / place,Commercial,Australia,,,,,,Google Ads Keyword Planner · ideas · 18 Dec 2026,No volume in ideas response
+bali leasehold investment,Rights / title,Commercial,Australia,,,,,,Google Ads Keyword Planner · ideas · 18 Dec 2026,No volume in ideas response
+canggu villa investment,Hyperlocal listing,Commercial,Australia,,,,,,Google Ads Keyword Planner · ideas · 18 Dec 2026,No volume in ideas response
+seminyak villa investment,Hyperlocal listing,Commercial,Australia,,,,,,Google Ads Keyword Planner · historical_metrics · 18 Dec 2026,No metrics object returned
+freehold bali foreigners,Rights / title,Informational,Australia,,,,,,Google Ads Keyword Planner · historical_metrics · 18 Dec 2026,No metrics object returned
+yield bali villa,Yield / rental,Commercial,Australia,,,,,,Google Ads Keyword Planner · historical_metrics · 18 Dec 2026,No metrics object returned
+buy property bali australia,AU buyer,Commercial,Australia,,,,,,Google Ads Keyword Planner · historical_metrics · 18 Dec 2026,No metrics object returned
