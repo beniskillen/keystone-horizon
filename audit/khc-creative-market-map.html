@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KHC · Creative market map</title>
+  <meta name="description" content="Outlier-style creative map for Keystone Horizon Collective. Click a bubble to open the embedded example and the stats we actually captured." />
+  <meta name="theme-color" content="#0a0a0b" />
+  <style>
+    :root {
+      --gl-ink: #0a0a0b;
+      --gl-panel: #111115;
+      --gl-panel-2: #16161b;
+      --gl-paper: #f4f4f2;
+      --gl-steel: #8a8f98;
+      --gl-signal: #667cff;
+      --gl-signal-hover: #8ea0ff;
+      --gl-signal-soft: rgba(102, 124, 255, 0.16);
+      --gl-line: rgba(244, 244, 242, 0.13);
+      --gl-line-strong: rgba(244, 244, 242, 0.25);
+      --font: "Geist", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+      --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--gl-ink);
+      color: var(--gl-paper);
+      font: 400 16px/1.45 var(--font);
+    }
+    a { color: var(--gl-signal); text-decoration: none; }
+    a:hover { color: var(--gl-signal-hover); text-decoration: underline; }
+    .shell { max-width: 1480px; margin: 0 auto; padding: 0 20px 48px; }
+    header.top {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 16px; padding: 28px 0 16px; border-bottom: 1px solid var(--gl-line);
+    }
+    .eyebrow {
+      margin: 0 0 6px; font-size: 10px; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--gl-steel);
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 520; letter-spacing: -0.02em; }
+    nav.tabs { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11px; color: var(--gl-steel); }
+    nav.tabs a.active { color: var(--gl-signal); }
+    .intro { max-width: 820px; margin: 16px 0 8px; color: var(--gl-steel); font-size: 14px; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(300px, 0.9fr);
+      gap: 14px; margin-top: 12px;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--gl-panel);
+      border: 1px solid var(--gl-line);
+      border-radius: 2px;
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      padding: 12px; border-bottom: 1px solid var(--gl-line);
+    }
+    .seg {
+      display: inline-flex; border: 1px solid var(--gl-line-strong); border-radius: 2px; overflow: hidden;
+    }
+    .seg button {
+      appearance: none; border: 0; background: transparent; color: var(--gl-steel);
+      padding: 7px 11px; font: 550 11px var(--font); cursor: pointer;
+    }
+    .seg button.on { background: var(--gl-paper); color: var(--gl-ink); }
+    .chips {
+      display: flex; flex-wrap: wrap; gap: 4px 8px;
+      padding: 10px 12px; border-bottom: 1px solid var(--gl-line);
+    }
+    .chip {
+      border: 0; background: transparent; color: var(--gl-steel);
+      font: 500 11px var(--font); padding: 4px 8px; cursor: pointer; border-radius: 2px;
+    }
+    .chip.on { color: var(--gl-signal); background: var(--gl-signal-soft); }
+    .map-wrap { position: relative; height: min(648px, 72vh); background: var(--gl-panel-2); }
+    canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+    .caption {
+      padding: 10px 12px; font-size: 12px; color: var(--gl-steel);
+      border-top: 1px solid var(--gl-line);
+    }
+    .detail { padding: 16px; min-height: 648px; position: sticky; top: 12px; }
+    .detail .empty { color: var(--gl-steel); font-size: 13px; margin-top: 48px; line-height: 1.5; }
+    .embed-box {
+      border: 1px solid var(--gl-line); border-radius: 2px; overflow: hidden;
+      background: #000; margin-bottom: 12px; min-height: 160px;
+    }
+    .embed-box img { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+    .embed-box iframe { width: 100%; height: 220px; border: 0; background: #111; }
+    .embed-box .kw-card {
+      padding: 18px; background: linear-gradient(160deg, #16161b, #0a0a0b);
+    }
+    .embed-box .kw-card strong {
+      display: block; font-size: 18px; font-weight: 520; margin-bottom: 8px;
+    }
+    .embed-box .kw-card span { color: var(--gl-steel); font-size: 12px; }
+    .embed-fallback {
+      padding: 28px 16px; text-align: center; color: var(--gl-steel); font-size: 13px;
+    }
+    .pill {
+      display: inline-block; font-size: 10px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--gl-signal); margin-bottom: 8px;
+    }
+    .detail h2 { font-size: 15px; margin: 0 0 6px; font-weight: 520; line-height: 1.35; }
+    .hook { margin: 0 0 12px; color: var(--gl-steel); font-size: 13px; }
+    .channel { margin: 0 0 12px; font-size: 12px; color: var(--gl-steel); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .stat { border: 1px solid var(--gl-line); padding: 10px; border-radius: 2px; }
+    .stat span {
+      display: block; font-size: 10px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--gl-steel); margin-bottom: 4px;
+    }
+    .stat strong { font-family: var(--mono); font-size: 15px; font-weight: 500; }
+    .stat strong.muted { color: var(--gl-steel); font-size: 12px; font-weight: 400; }
+    .section-label {
+      margin: 18px 0 8px; font-size: 10px; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--gl-steel);
+    }
+    .why-card {
+      border: 1px solid var(--gl-line); border-radius: 2px; padding: 10px 12px; margin-bottom: 8px;
+    }
+    .why-card strong { display: block; font-size: 13px; font-weight: 520; margin-bottom: 2px; }
+    .why-card p { margin: 0; font-size: 12px; color: var(--gl-steel); }
+    .eng-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .eng-table th, .eng-table td {
+      text-align: left; padding: 8px 0; border-bottom: 1px solid var(--gl-line);
+    }
+    .eng-table th { color: var(--gl-steel); font-weight: 400; width: 45%; }
+    .eng-table td { font-family: var(--mono); }
+    .gap-banner {
+      margin: 12px 0; padding: 10px 12px; border: 1px solid var(--gl-line);
+      background: rgba(102,124,255,0.08); font-size: 12px; color: var(--gl-steel);
+    }
+    .meta-lines { margin-top: 12px; font-size: 12px; color: var(--gl-steel); }
+    .meta-lines div { margin: 3px 0; }
+    .analyst {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--gl-line);
+      font-size: 12px; color: var(--gl-steel);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .actions a, .actions button {
+      border: 1px solid var(--gl-line-strong); background: transparent; color: var(--gl-paper);
+      padding: 8px 12px; font: 550 12px var(--font); border-radius: 2px; cursor: pointer;
+    }
+    .foot {
+      margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--gl-line);
+      color: var(--gl-steel); font-size: 12px;
+    }
+    .count { font-family: var(--mono); color: var(--gl-paper); }
+    .loading {
+      min-height: 60vh; display: flex; align-items: center; justify-content: center;
+      color: var(--gl-signal); font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="loading">Loading the map…</div>
+  <script>
+  const FORMATS = [
+    ["all", "All formats"],
+    ["shorts", "Shorts"],
+    ["carousel", "Carousels"],
+    ["google_keyword", "Search"],
+    ["tiktok", "TikTok"],
+    ["meta_ad", "Meta ads"],
+    ["owned_page", "Owned"],
+  ];
+  const SIZE_MODES = [
+    ["proxy", "Proxy score"],
+    ["search", "Search volume"],
+    ["observed", "Observed only"],
+  ];
+
+  const state = {
+    data: null,
+    format: "all",
+    sizeMode: "proxy",
+    angle: "all",
+    conf: "all",
+    filtered: [],
+    selected: null,
+  };
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[c]));
+  }
+
+  function fmtNum(n) {
+    if (n == null || n === "") return null;
+    const x = Number(n);
+    if (!Number.isFinite(x)) return null;
+    if (x >= 1e6) return (x / 1e6).toFixed(x >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+    if (x >= 1e3) return (x / 1e3).toFixed(x >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "k";
+    return String(Math.round(x));
+  }
+
+  function displayStat(stat) {
+    if (!stat) return { text: "—", muted: true };
+    if (stat.value == null || stat.display === "Not public" || stat.display === "Not measured") {
+      return { text: stat.display || "Not public", muted: true };
+    }
+    if (typeof stat.value === "number") return { text: fmtNum(stat.value) || String(stat.value), muted: false };
+    return { text: String(stat.display || stat.value), muted: false };
+  }
+
+  function filterPoints() {
+    const pts = state.data.points;
+    return pts.filter((p) => {
+      if (state.format !== "all" && p.format !== state.format) return false;
+      if (state.conf !== "all" && p.confidence !== state.conf) return false;
+      if (state.angle !== "all" && p.angle_id !== state.angle) return false;
+      if (state.sizeMode === "observed" && p.tier !== "observed") return false;
+      if (state.sizeMode === "search" && p.format !== "google_keyword" && !(p.metrics && p.metrics.search_volume != null)) {
+        // still show keywords primarily when in search mode — include keyword format + any with volume
+        if (p.format !== "google_keyword") return false;
+      }
+      return true;
+    });
+  }
+
+  function radiusFor(p, mode) {
+    if (mode === "search") {
+      const v = p.metrics?.search_volume ?? p.avg_monthly_searches;
+      if (v == null) return 5;
+      return 5 + Math.min(45, Math.sqrt(v) * 0.7);
+    }
+    const s = p.proxy_score ?? 20;
+    return 5 + (s / 100) * 22;
+  }
+
+  function colorFor(p) {
+    if (p.tier === "observed" || p.confidence === "high") return "#667cff";
+    if (p.confidence === "medium") return "#8a8f98";
+    return "#5c6068";
+  }
+
+  function renderShell() {
+    const app = document.getElementById("app");
+    app.className = "shell";
+    app.innerHTML = `
+      <header class="top">
+        <div>
+          <p class="eyebrow">Growth Labs</p>
+          <h1>KHC Creative market map</h1>
+        </div>
+        <nav class="tabs" aria-label="Views">
+          <a href="#" class="active">Map</a>
+          <a href="khc-audit-report.html">Audit</a>
+          <a href="khc-creative-catalogue.json">Catalogue JSON</a>
+          <a href="https://growth-labs-content-map.vercel.app/" target="_blank" rel="noopener">Visual standard</a>
+        </nav>
+      </header>
+      <p class="intro">Browse Bali investor creative by angle, then click a bubble to open the embedded example and the numbers we actually captured. Missing impressions are labelled <em>Not public</em> — never invented. Visual interaction matches the Growth Labs content map.</p>
+      <div class="layout">
+        <section class="card">
+          <div class="toolbar">
+            <div class="seg" id="fmtSeg"></div>
+            <div class="seg" id="sizeSeg"></div>
+            <div class="seg" id="confSeg">
+              <button type="button" data-conf="all" class="on">All</button>
+              <button type="button" data-conf="high">High</button>
+              <button type="button" data-conf="medium">Medium</button>
+              <button type="button" data-conf="low">Low</button>
+            </div>
+            <span style="margin-left:auto;font-size:12px;color:var(--gl-steel)">Showing <span class="count" id="count">—</span></span>
+          </div>
+          <div class="chips" id="angleChips"></div>
+          <div class="map-wrap"><canvas id="map" width="1200" height="720" aria-label="Creative angle bubble map"></canvas></div>
+          <p class="caption">Blue bubbles are observed examples (Meta Ad Library, Keyword Planner, owned pages). Grey are format adaptations or briefs. Size follows the selected metric. Click a bubble to watch the example on the right.</p>
+        </section>
+        <aside class="card detail" id="detail">
+          <p class="empty">Pick a bubble — you’ll see the example here, what the angle is doing, and the stats we actually captured.</p>
+        </aside>
+      </div>
+      <footer class="foot">
+        Parent audit: <a href="khc-audit-report.md">khc-audit-report.md</a> ·
+        Data: <a href="khc-creative-catalogue.json">khc-creative-catalogue.json</a> ·
+        Site: <a href="https://beniskillen.github.io/keystone-horizon/">keystone-horizon</a> ·
+        Generated 18 Dec 2026 Australia/Sydney. Draft only.
+      </footer>
+    `;
+
+    const fmtSeg = document.getElementById("fmtSeg");
+    FORMATS.forEach(([id, label], i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.fmt = id; b.textContent = label;
+      if (i === 0) b.className = "on";
+      b.onclick = () => {
+        [...fmtSeg.children].forEach((x) => x.classList.remove("on"));
+        b.classList.add("on"); state.format = id; render();
+      };
+      fmtSeg.appendChild(b);
+    });
+
+    const sizeSeg = document.getElementById("sizeSeg");
+    SIZE_MODES.forEach(([id, label], i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.size = id; b.textContent = label;
+      if (i === 0) b.className = "on";
+      b.onclick = () => {
+        [...sizeSeg.children].forEach((x) => x.classList.remove("on"));
+        b.classList.add("on"); state.sizeMode = id; render();
+      };
+      sizeSeg.appendChild(b);
+    });
+
+    document.querySelectorAll("#confSeg button").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll("#confSeg button").forEach((x) => x.classList.remove("on"));
+        b.classList.add("on"); state.conf = b.dataset.conf; render();
+      };
+    });
+
+    const chips = document.getElementById("angleChips");
+    const all = document.createElement("button");
+    all.className = "chip on"; all.textContent = "All angles";
+    all.onclick = () => {
+      [...chips.children].forEach((c) => c.classList.remove("on"));
+      all.classList.add("on"); state.angle = "all"; render();
+    };
+    chips.appendChild(all);
+    (state.data.angles || []).forEach((a) => {
+      const b = document.createElement("button");
+      b.className = "chip"; b.textContent = a.label;
+      b.onclick = () => {
+        [...chips.children].forEach((c) => c.classList.remove("on"));
+        b.classList.add("on"); state.angle = a.id; render();
+      };
+      chips.appendChild(b);
+    });
+
+    const canvas = document.getElementById("map");
+    canvas.addEventListener("click", onCanvasClick);
+    window.addEventListener("resize", draw);
+  }
+
+  function draw() {
+    const canvas = document.getElementById("map");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // angle hubs (labels)
+    const angles = state.data.angles || [];
+    angles.forEach((a, i) => {
+      const x = ((i + 0.5) / angles.length) * w;
+      const y = 28;
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#0a0a0b";
+      ctx.strokeStyle = "#667cff";
+      ctx.lineWidth = 1.5;
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    const ordered = [...state.filtered].sort((a, b) => radiusFor(a, state.sizeMode) - radiusFor(b, state.sizeMode));
+    for (const p of ordered) {
+      const x = p.x * w;
+      const y = p.y * h;
+      const r = radiusFor(p, state.sizeMode);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = colorFor(p);
+      ctx.globalAlpha = 0.88;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = "#0a0a0b";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      const labelVal = state.sizeMode === "search"
+        ? (p.metrics?.search_volume ?? p.avg_monthly_searches)
+        : (p.tier === "observed" && (p.metrics?.search_volume || p.proxy_score > 72) ? (p.metrics?.search_volume ?? p.proxy_score) : null);
+      if (r > 16 && labelVal != null) {
+        ctx.fillStyle = "#fff";
+        ctx.font = "500 10px " + getComputedStyle(document.body).getPropertyValue("--mono");
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fmtNum(labelVal) || String(labelVal), x, y);
+      }
+    }
+
+    if (state.selected) {
+      const p = state.selected;
+      const x = p.x * w;
+      const y = p.y * h;
+      const r = radiusFor(p, state.sizeMode) + 3;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "#f4f4f2";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+  }
+
+  function onCanvasClick(e) {
+    const canvas = e.currentTarget;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    let hit = null;
+    let best = 1e9;
+    for (const p of state.filtered) {
+      const dx = p.x * w - x;
+      const dy = p.y * h - y;
+      const d = Math.hypot(dx, dy);
+      const r = radiusFor(p, state.sizeMode);
+      if (d < r + 3 && d < best) {
+        best = d;
+        hit = p;
+      }
+    }
+    if (hit) showDetail(hit);
+  }
+
+  function renderEmbed(p) {
+    const e = p.embed || {};
+    if (e.type === "image" && e.src) {
+      return `<div class="embed-box"><img src="${esc(e.src)}" alt="${esc(e.title || "Ad creative")}" /></div>`;
+    }
+    if (e.type === "iframe" && e.src) {
+      return `<div class="embed-box"><iframe src="${esc(e.src)}" title="${esc(e.title || "Owned page")}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups"></iframe></div>`;
+    }
+    if (e.type === "keyword") {
+      return `<div class="embed-box"><div class="kw-card"><strong>${esc(e.keyword || p.title)}</strong><span>Google Keyword Planner · AU · monthly searches and CPC as captured</span></div></div>`;
+    }
+    if (e.external_url) {
+      return `<div class="embed-box"><div class="embed-fallback">Preview image not cached for this card.<br/><a href="${esc(e.external_url)}" target="_blank" rel="noopener">${esc(e.external_label || "Open example")}</a></div></div>`;
+    }
+    return `<div class="embed-box"><div class="embed-fallback">No embed available for this brief.</div></div>`;
+  }
+
+  function engagementRows(p) {
+    const m = p.metrics || {};
+    const rows = [
+      ["Views", m.views],
+      ["Impressions", m.impressions],
+      ["Likes", m.likes],
+      ["Comments", m.comments],
+      ["Saves", m.saves],
+      ["Shares", m.shares],
+      ["Monthly searches", m.search_volume ?? p.avg_monthly_searches],
+      ["Followers at capture", m.followers_at_capture],
+    ];
+    if (p.observed_form_leads != null) rows.push(["GHL form leads", p.observed_form_leads]);
+    return rows.map(([label, val]) => {
+      const shown = val == null || val === "" ? "Not public" : (typeof val === "number" ? (fmtNum(val) || String(val)) : String(val));
+      const muted = val == null || val === "";
+      return `<tr><th>${esc(label)}</th><td class="${muted ? "muted" : ""}" style="${muted ? "color:var(--gl-steel)" : ""}">${esc(shown)}</td></tr>`;
+    }).join("");
+  }
+
+  function showDetail(p) {
+    state.selected = p;
+    const detail = document.getElementById("detail");
+    const s1 = displayStat(p.stat_primary);
+    const s2 = displayStat(p.stat_secondary);
+    const s3 = displayStat(p.stat_tertiary);
+    const eyebrow = `${(p.tier || p.confidence || "item").toString()} · ${(p.platform || p.format || "").toString()}`.replace(/^\w/, (c) => c.toUpperCase());
+    const why = (p.why_cards || []).map((c) =>
+      `<div class="why-card"><strong>${esc(c.title)}</strong><p>${esc(c.detail)}</p></div>`
+    ).join("") || `<div class="why-card"><strong>Note</strong><p>${esc(p.why || "")}</p></div>`;
+    const gaps = (p.metrics_gaps || []).map((g) => `<div>• ${esc(g)}</div>`).join("");
+    const embedNote = p.embed?.note ? `<p class="hook">${esc(p.embed.note)}</p>` : "";
+    const openBtn = p.embed?.external_url
+      ? `<a href="${esc(p.embed.external_url)}" target="_blank" rel="noopener">${esc(p.embed.external_label || "Open example")}</a>`
+      : (p.example_url ? `<a href="${esc(p.example_url)}" target="_blank" rel="noopener">Open example</a>` : "");
+
+    detail.innerHTML = `
+      ${renderEmbed(p)}
+      ${embedNote}
+      <div class="pill">${esc(eyebrow)}</div>
+      <h2>${esc(p.title || p.hook || "")}</h2>
+      <p class="hook">Hook: “${esc(p.hook || p.title || "")}”</p>
+      <p class="channel">${esc(p.advertiser || p.channel || "")}</p>
+      <div class="stats">
+        <div class="stat"><span>${esc(p.stat_primary?.label || "Primary")}</span><strong class="${s1.muted ? "muted" : ""}">${esc(s1.text)}</strong></div>
+        <div class="stat"><span>${esc(p.stat_secondary?.label || "Secondary")}</span><strong class="${s2.muted ? "muted" : ""}">${esc(s2.text)}</strong></div>
+        <div class="stat"><span>${esc(p.stat_tertiary?.label || "Tertiary")}</span><strong class="${s3.muted ? "muted" : ""}">${esc(s3.text)}</strong></div>
+      </div>
+      <div class="section-label">Why this angle may travel</div>
+      ${why}
+      <div class="section-label">Engagement we captured</div>
+      <table class="eng-table">${engagementRows(p)}</table>
+      <p class="hook" style="margin-top:8px">${esc(p.engagement_footnote || "Blank fields mean the public page did not show that number when we captured it.")}</p>
+      ${gaps ? `<div class="gap-banner"><strong style="color:var(--gl-paper)">Metric gaps</strong>${gaps}</div>` : ""}
+      <div class="meta-lines">
+        <div>Topic / angle: ${esc(p.angle || "")}</div>
+        <div>Format: ${esc(p.format || "")}</div>
+        ${p.search_term ? `<div>Search term: ${esc(p.search_term)}</div>` : ""}
+        ${p.library_id ? `<div>Library ID: ${esc(p.library_id)}</div>` : ""}
+        ${p.start_date ? `<div>Ad start: ${esc(p.start_date)}</div>` : ""}
+        <div>Geo: ${esc(p.geo || "")}</div>
+      </div>
+      <div class="analyst"><strong style="color:var(--gl-paper)">Analyst note.</strong> ${esc(p.why || "")} Confidence: ${esc(p.confidence || "")} (${esc(p.source || "")}).</div>
+      <div class="actions">
+        ${openBtn}
+        <button type="button" id="copyCite">Copy citation</button>
+      </div>
+    `;
+    const btn = document.getElementById("copyCite");
+    if (btn) {
+      btn.onclick = () => {
+        const line = `${p.title} | ${p.angle} | ${p.format} | ${p.example_url || p.embed?.external_url || ""} | confidence:${p.confidence}`;
+        navigator.clipboard.writeText(line);
+        btn.textContent = "Copied";
+      };
+    }
+    draw();
+  }
+
+  function render() {
+    state.filtered = filterPoints();
+    document.getElementById("count").textContent =
+      `${state.filtered.length.toLocaleString()} / ${state.data.count.toLocaleString()}`;
+    draw();
+  }
+
+  fetch("khc-creative-catalogue.json")
+    .then((r) => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .then((data) => {
+      state.data = data;
+      renderShell();
+      render();
+    })
+    .catch((err) => {
+      document.getElementById("app").innerHTML =
+        `<p style="color:#8a8f98;padding:40px">Failed to load catalogue: ${esc(err.message)}</p>`;
+    });
+  </script>
+</body>
+</html>
