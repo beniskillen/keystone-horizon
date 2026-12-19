@@ -1,0 +1,4 @@
+# Publish directory for the commercial site, once Netlify is connected.
+# This file does not connect Netlify, change DNS, or deploy anything.
+[build]
+  publish = "website"
