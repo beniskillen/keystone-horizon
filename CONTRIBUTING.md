@@ -17,11 +17,11 @@ No one on this cadence sends mail from the repository. Do not email Cortana or D
 
 ## Still required before a Netlify production deploy
 
-- Ben’s say-so to merge and to touch Netlify or DNS. Until then, leave the pull request open.
+- Ben’s say-so is still required to merge and to touch Netlify or DNS. Do not merge or deploy until Ben says so.
 - Netlify is still a hand-deployed site with no Git connection. Connecting this repo, choosing `website/` as the publish directory, and any preview workflow are separate steps.
 - Netlify free plan currently does not add Ben as a team member. Access has to be granted or the deploy stays with the Netlify holder.
-- Chris remains the claims approver. Silence is not approval. The 17 December corrections brief is not in this baseline yet.
-- GA4 `G-27QFF8W6Q8` and GTM `GTM-MWK23QX5` are not on the baseline HTML yet.
+- Chris remains the claims approver. Silence is not approval. Applying the 17 December corrections to `website/index.html` is not go-live approval.
+- GA4 `G-27QFF8W6Q8` and GTM `GTM-MWK23QX5` belong on the commercial HTML. Adding them is not a production deploy.
 
 ## Research site
 

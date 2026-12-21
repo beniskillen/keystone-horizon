@@ -4,7 +4,7 @@ This folder holds the live KHC commercial site HTML so it can be versioned in th
 
 ## Files
 
-- `index.html` — working copy. Baseline is the 26 September 2026 live build.
+- `index.html` — working copy. The 17 December 2026 confirmed corrections, GA4, GTM, and the GoHighLevel Contact Us embed are applied here. This is not a deploy.
 - `KHC-website-live-2026-09-26.html` — unchanged baseline matching Devon Seymour’s 15 December 2026 handoff file of the same name.
 
 The research site remains at the repository root and continues to publish on GitHub Pages. `/audit/` stays on Pages.
@@ -16,5 +16,5 @@ Devon’s email of 15 December 2026 attached `KHC-website-live-2026-09-26.html` 
 ## What this folder is not
 
 - Not a Netlify deploy. DNS stays on Squarespace. Netlify is not connected to this repository yet.
-- Not the 17 December corrections brief. Kayra wording and the current project cards are still in the baseline until an approved edit lands.
-- Not clearance to publish on `keystonehorizoncollective.com`.
+- The baseline file `KHC-website-live-2026-09-26.html` is unchanged and still holds the 26 September copy.
+- Not clearance to publish on `keystonehorizoncollective.com`. Chris still approves claims and go-live. Devon deploys.
