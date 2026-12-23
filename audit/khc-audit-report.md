@@ -7,8 +7,10 @@
 **Prepared by:** Growth Labs · 18 December 2026 (Australia/Sydney)  
 **Status:** Draft living audit — unknowns labelled; research layer executed this run  
 **GHL location:** `fyevxP33gWpzFZIGXFAE`  
-**Companion HTML:** [`khc-audit-report.html`](./khc-audit-report.html)
-**Creative market map (this run):** [`khc-creative-market-map.html`](./khc-creative-market-map.html) · data [`khc-creative-catalogue.json`](./khc-creative-catalogue.json) (~2,000 labelled points; filter Shorts / Carousels / Google keywords / TikTok / Meta)  
+**Companion HTML:** live page is [`index.html`](./index.html) (store twin [`khc-audit-report.html`](./khc-audit-report.html) where that filename is used)
+**Creative market map (this run):** [`khc-creative-market-map.html`](./khc-creative-market-map.html) · data [`khc-creative-catalogue.json`](./khc-creative-catalogue.json) (~2,000 labelled points; filter Shorts / Carousels / Google keywords / TikTok / Meta)
+**Top advertiser audit (23 Dec 2026):** [`khc-top-advertisers.md`](./khc-top-advertisers.md)
+**Module view:** click a section, or Open module, to show that block alone. Escape or Back returns to the combined page.  
 **SEO PR (site crawl hygiene):** https://github.com/beniskillen/keystone-horizon/pull/1 — robots.txt + sitemap + canonicals (no ranking claims)
   
 **Workflow addendum:** [`khc-workflow-addendum.md`](./khc-workflow-addendum.md)  
@@ -154,7 +156,9 @@ Webinar or written community substitute · sales letter · email/SMS · reactiva
 
 ## 5 · Revex-style presence audit dials
 
-Quantified baseline. Mean ≈ **42 / 100** (re-scored after SEO + Meta findings).
+Quantified baseline. Mean ≈ **42 / 100** (re-scored after SEO + Meta findings). The HTML page now shows these as Tutorletics-style circle rings, with the recorded score in the centre. Click a circle for what is strong, what to improve, and the evidence line below. The file does **not** break any score into sub-points, so the number itself stays as recorded. Social connected (85), Payment (28), and Measurement (20) remain in this table and are not on the 12-circle HTML strip Ben asked to restyle.
+
+Score attribution rule: each figure is the 18 Dec recorded score plus the evidence line in this table. Strong / improve lists on the page only restate evidence already in this audit. No new scores.
 
 | Dial | Score | Evidence |
 | --- | --- | --- |
@@ -186,14 +190,24 @@ Quantified baseline. Mean ≈ **42 / 100** (re-scored after SEO + Meta findings)
 | `offerings` / `stack` / `method` / `areas` / `operators` | Titles + meta + H1 present | Pass |
 | Images on home | ~30 `<img>` | Heavy; needs lazy/perf pass when PSI available |
 | Internal IA | About / Services / Resources | Strong |
-| robots.txt | **404** on GitHub Pages | Indexing uncontrolled |
-| sitemap.xml | **404** | No explicit sitemap |
+| robots.txt | **404** on GitHub Pages at the 18 Dec audit | Indexing uncontrolled then. Later crawl files now return 200. Dial score not re-cut. |
+| sitemap.xml | **404** at the 18 Dec audit | No explicit sitemap then. Later file now returns 200. Dial score not re-cut. |
 | Canonical / hreflang | Not observed on sampled pages | Gap |
 | Forms → GHL | 0 submissions where checked | Conversion broken or unused |
 | Brand residual | “Kayra” still in public copy | Naming decision open |
 | Research companion | [khc-market-research](https://beniskillen.github.io/khc-market-research/) live | Strength · separate property |
 
 ---
+
+## 6a · Top 10 Google and Meta advertisers
+
+Full audit: [`khc-top-advertisers.md`](./khc-top-advertisers.md). Also an openable module on the HTML page (`#advertisers`).
+
+**Ranking rule:** performance rank is not in the data. Meta spend and impressions are not public. Google advertiser names were never captured (no Ads Transparency file, Keyword Planner is demand only, DuckDuckGo SERP empty). Meta advertisers are ranked by unique Library IDs in the 17 Dec raw JSON after dropping Kiss-search noise and non-property advertisers. That is capture density, not spend. Longest-running observed creative uses earliest start date.
+
+**Google top 10:** all Gap.
+
+**Meta top 10 (unique IDs):** Samara Lombok 18 · Mandala Eco-Resort 12 · Balimmo 12 · Mirah 9 · Pertama Property 8 · Bali Real Estate 8 · ELLE 8 · AmaraEstate 7 · WW Real Estate 6 · Nature Investment Group 4.
 
 ## 6 · Competitors (required pack + Meta visuals)
 
@@ -366,6 +380,7 @@ Growth Labs productises for KHC: **release gate · warm demand · education even
 | GHL location fyevxP33gWpzFZIGXFAE | 18 Dec 2026 | CRM baselines |
 | Google Ads Keyword Planner via MCP · CID 621-262-0003 | 18 Dec 2026 | Keyword volumes / CPC |
 | Meta Ad Library AU+ID (headless capture) | 17 Dec 2026 | Competitor creative |
+| Top advertiser audit from those captures | 23 Dec 2026 | Capture-density rank; Google advertiser gaps labelled |
 | Sample site + research microsite | 18 Dec 2026 | Website / SEO manual audit |
 | PageSpeed Insights API | 18 Dec 2026 | **Failed 429** — SOURCE-NOTE |
 | DuckDuckGo HTML SERP | 18 Dec 2026 | **Empty results** — SOURCE-NOTE |
