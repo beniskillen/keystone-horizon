@@ -16,6 +16,50 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   gtag('js', new Date());
   gtag('config', 'G-27QFF8W6Q8');
 </script>
+<!-- KHC phase-zero UTM capture. Preview copy only. Not a live Netlify deploy. -->
+<script>
+(function () {
+  var keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+  var params = new URLSearchParams(window.location.search);
+  var stored = {};
+  try { stored = JSON.parse(sessionStorage.getItem("khc_utm") || "{}") || {}; } catch (e) { stored = {}; }
+  var found = false;
+  keys.forEach(function (key) {
+    var value = params.get(key);
+    if (value) { stored[key] = value; found = true; }
+  });
+  if (found) {
+    try { sessionStorage.setItem("khc_utm", JSON.stringify(stored)); } catch (e) {}
+  }
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: "khc_utm", utm_source: stored.utm_source || "", utm_medium: stored.utm_medium || "", utm_campaign: stored.utm_campaign || "", utm_content: stored.utm_content || "", utm_term: stored.utm_term || "" });
+  if (typeof gtag === "function") {
+    gtag("event", "khc_utm", { utm_source: stored.utm_source || "", utm_medium: stored.utm_medium || "", utm_campaign: stored.utm_campaign || "" });
+  }
+  function withUtm(url) {
+    try {
+      var next = new URL(url, window.location.href);
+      keys.forEach(function (key) {
+        if (stored[key] && !next.searchParams.get(key)) next.searchParams.set(key, stored[key]);
+      });
+      return next.toString();
+    } catch (e) { return url; }
+  }
+  function tracked(href) {
+    return /join\.keystonehorizoncollective\.com|clientclub\.net|leadconnectorhq\.com|msgsndr\.com/.test(href);
+  }
+  function apply() {
+    var frame = document.getElementById("inline-a1t6crNNEojaft2BrBYs");
+    if (frame && frame.getAttribute("src")) frame.setAttribute("src", withUtm(frame.getAttribute("src")));
+    document.querySelectorAll("a[href]").forEach(function (anchor) {
+      var href = anchor.getAttribute("href") || "";
+      if (tracked(href)) anchor.setAttribute("href", withUtm(href));
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
+  else apply();
+})();
+</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Keystone Horizon Collective | Institutional Residential Development, Bali</title>

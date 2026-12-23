@@ -1,0 +1,55 @@
+<!-- Paste into the GHL funnel tracking head only after Chris approves the landing page.
+     This file is a draft snippet. It is not installed on join.keystonehorizoncollective.com,
+     on any GHL funnel, or on the live Netlify site. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-27QFF8W6Q8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-27QFF8W6Q8');
+</script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-MWK23QX5');</script>
+<script>
+(function () {
+  var keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+  var params = new URLSearchParams(window.location.search);
+  var stored = {};
+  try { stored = JSON.parse(sessionStorage.getItem("khc_utm") || "{}") || {}; } catch (e) { stored = {}; }
+  keys.forEach(function (key) {
+    var value = params.get(key);
+    if (value) stored[key] = value;
+  });
+  try { sessionStorage.setItem("khc_utm", JSON.stringify(stored)); } catch (e) {}
+  window.dataLayer.push({
+    event: "khc_utm",
+    utm_source: stored.utm_source || "",
+    utm_medium: stored.utm_medium || "",
+    utm_campaign: stored.utm_campaign || "",
+    utm_content: stored.utm_content || "",
+    utm_term: stored.utm_term || ""
+  });
+  function withUtm(url) {
+    try {
+      var next = new URL(url, window.location.href);
+      keys.forEach(function (key) {
+        if (stored[key] && !next.searchParams.get(key)) next.searchParams.set(key, stored[key]);
+      });
+      return next.toString();
+    } catch (e) { return url; }
+  }
+  function apply() {
+    document.querySelectorAll("a[href]").forEach(function (anchor) {
+      var href = anchor.getAttribute("href") || "";
+      if (/join\.keystonehorizoncollective\.com|clientclub\.net|leadconnectorhq\.com|msgsndr\.com/.test(href)) {
+        anchor.setAttribute("href", withUtm(href));
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
+  else apply();
+})();
+</script>
