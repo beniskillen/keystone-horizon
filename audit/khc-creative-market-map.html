@@ -153,10 +153,68 @@
       min-height: 60vh; display: flex; align-items: center; justify-content: center;
       color: var(--gl-signal); font-size: 13px;
     }
+    .mod-open{appearance:none;border:1px solid var(--gl-line-strong);background:transparent;color:var(--gl-paper);padding:7px 11px;font:550 11px var(--font);cursor:pointer;border-radius:2px}
+    .mod-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:40;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;border-bottom:1px solid var(--gl-line);background:var(--gl-ink);color:var(--gl-paper);font-size:13px}
+    body.mod-on .mod-bar{display:flex}
+    body.mod-on header.top, body.mod-on .intro, body.mod-on .foot{display:none}
+    body.mod-on .shell{padding-top:56px}
+    body.mod-on .layout{grid-template-columns:minmax(0,1.7fr) minmax(260px,.95fr)}
+    @media (max-width:980px){ body.mod-on .layout{grid-template-columns:1fr} }
+    body.mod-on .map-wrap{height:min(72vh, 820px)}
+    .shell, .layout, .card, .toolbar, .chips { max-width: 100%; }
+    .toolbar, .chips { overflow-x: auto; }
+    @media (max-width: 980px) {
+      .shell { overflow-x: hidden; }
+      header.top { flex-wrap: wrap; align-items: flex-start; }
+    }
+    .mod-bar button{appearance:none;border:1px solid var(--gl-line-strong);background:transparent;color:inherit;padding:8px 12px;font:550 12px var(--font);cursor:pointer}
   </style>
 </head>
 <body>
-  <div id="app" class="loading">Loading the map…</div>
+  <div id="app">
+    <div class="shell" id="mapShell">
+      <div class="mod-bar" id="mapModBar">
+        <button type="button" id="mapModBack">Back to map page</button>
+        <span>Creative market map module</span>
+        <span>Esc to return</span>
+      </div>
+      <header class="top">
+        <div>
+          <p class="eyebrow">Keystone Horizon Collective</p>
+          <h1>Creative market map</h1>
+        </div>
+        <nav class="tabs">
+          <a href="index.html">Audit</a>
+          <a class="active" href="khc-creative-market-map.html">Map</a>
+          <button type="button" class="mod-open" id="mapModOpen">Open module</button>
+        </nav>
+      </header>
+      <p class="intro">Click a bubble to open the example and the stats we captured. Click Open module, or the map itself, to show this map alone. Escape or Back returns.</p>
+      <div class="layout">
+        <section class="card" id="mapModule">
+          <div class="toolbar">
+            <div class="seg" id="fmtSeg"></div>
+            <div class="seg" id="sizeSeg"></div>
+            <div class="seg" id="confSeg">
+              <button type="button" data-conf="all" class="on">All</button>
+              <button type="button" data-conf="high">High</button>
+              <button type="button" data-conf="medium">Medium</button>
+              <button type="button" data-conf="low">Low</button>
+            </div>
+            <span class="count">Showing <span id="count">—</span></span>
+          </div>
+          <div class="chips" id="angleChips"></div>
+          <div class="map-wrap"><canvas id="map" width="1200" height="720" aria-label="KHC creative market bubble map"></canvas></div>
+          <p class="caption">Big circles are content themes in the centre; smaller nodes are angles; bubbles are examples. Size uses impressions when public, otherwise Keyword Planner volume or captured engagement. Meta impressions stay Not public.</p>
+        </section>
+        <aside class="card detail" id="detail">
+          <p class="empty">Pick a bubble. The embedded example, angle, and engagement table open here.</p>
+        </aside>
+      </div>
+      <p class="foot">Data: <a href="khc-creative-catalogue.json">khc-creative-catalogue.json</a>. Standalone map for presentation. Parent audit: <a href="index.html">audit</a>.</p>
+    </div>
+  </div>
+
   <script>
 (function () {
   const CATALOGUE_URL = "khc-creative-catalogue.json";
@@ -726,6 +784,36 @@
     });
 })();
 
+</script>
+
+<script>
+(function () {
+  function openMapModule() {
+    document.body.classList.add("mod-on");
+    if (location.hash !== "#module-map") history.replaceState(null, "", "#module-map");
+    window.dispatchEvent(new Event("resize"));
+  }
+  function closeMapModule() {
+    document.body.classList.remove("mod-on");
+    history.replaceState(null, "", location.pathname);
+    window.dispatchEvent(new Event("resize"));
+  }
+  const openBtn = document.getElementById("mapModOpen");
+  const backBtn = document.getElementById("mapModBack");
+  if (openBtn) openBtn.addEventListener("click", openMapModule);
+  if (backBtn) backBtn.addEventListener("click", closeMapModule);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("mod-on")) closeMapModule();
+  });
+  const mapCard = document.getElementById("mapModule");
+  if (mapCard) {
+    mapCard.addEventListener("click", (e) => {
+      if (e.target.closest("button, a")) return;
+      openMapModule();
+    });
+  }
+  if (location.hash === "#module-map") openMapModule();
+})();
 </script>
 </body>
 </html>
