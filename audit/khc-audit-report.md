@@ -203,9 +203,11 @@ Score attribution rule: each figure is the 18 Dec recorded score plus the eviden
 
 Full audit: [`khc-top-advertisers.md`](./khc-top-advertisers.md). Also an openable module on the HTML page (`#advertisers`).
 
-**Ranking rule:** performance rank is not in the data. Meta spend and impressions are not public. Google advertiser names were never captured (no Ads Transparency file, Keyword Planner is demand only, DuckDuckGo SERP empty). Meta advertisers are ranked by unique Library IDs in the 17 Dec raw JSON after dropping Kiss-search noise and non-property advertisers. That is capture density, not spend. Longest-running observed creative uses earliest start date.
+**Ranking rule:** performance rank is not in the data. Meta spend and impressions are not public. Meta advertisers are ranked by unique Library IDs in the 17 Dec raw JSON after dropping Kiss-search noise and non-property advertisers. That is capture density, not spend. Longest-running observed creative uses earliest start date.
 
-**Google top 10:** all Gap.
+**Google rule:** 23 Dec 2026 sponsored results on google.com.au for the 24 keyword-map queries. Rank is the number of distinct queries on which the advertiser appeared. Holiday-stay and general investment ads were excluded. Ads Transparency Center hit a robot check and named nobody. This is not spend or performance.
+
+**Google top 10:** Bali Exception (8 queries), villabalisale.com (2), Balimmo (1), Cabo Bali (1). Slots 5 to 10 Gap.
 
 **Meta top 10 (unique IDs):** Samara Lombok 18 · Mandala Eco-Resort 12 · Balimmo 12 · Mirah 9 · Pertama Property 8 · Bali Real Estate 8 · ELLE 8 · AmaraEstate 7 · WW Real Estate 6 · Nature Investment Group 4.
 

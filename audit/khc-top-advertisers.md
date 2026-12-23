@@ -6,7 +6,7 @@
 **Prepared by:** Growth Labs · 23 December 2026 (Australia/Sydney)  
 **Status:** Draft living audit. No spend, impressions, or ROAS invented.  
 **Parent audit:** [`khc-audit-report.md`](./khc-audit-report.md) · live page [`/audit/`](https://beniskillen.github.io/keystone-horizon/audit/)  
-**Evidence:** Meta Ad Library raw JSON under `media/khc-research/` (`meta-ad-library-raw-AU-main.json`, `meta-ad-library-raw-AU-extra.json`, `meta-ad-library-raw-ID-main.json`), Meta summaries in the audit and `internal/research-evidence/meta-ad-library-bali-property-evidence.md`, creative catalogue `khc-creative-catalogue.json`, Keyword Planner CSV `assets/keywords/khc-keyword-map.csv`.
+**Evidence:** Meta Ad Library raw JSON under `media/khc-research/` (`meta-ad-library-raw-AU-main.json`, `meta-ad-library-raw-AU-extra.json`, `meta-ad-library-raw-ID-main.json`), Meta summaries in the audit and `internal/research-evidence/meta-ad-library-bali-property-evidence.md`, creative catalogue `khc-creative-catalogue.json`, Keyword Planner CSV `assets/keywords/khc-keyword-map.csv`, and the 23 Dec 2026 Google sponsored-result capture in `media/khc-research/google-ads-2026-12-23/`.
 
 This file answers one job: who is already buying attention in the Bali property category, what they sell, where the ad sends people, and which captured creative ran longest. It does not authorise paid spend.
 
@@ -40,9 +40,22 @@ Loaded sample limit, already labelled in the 17 Dec capture notes: about 20 to 2
 
 ### Google rule used
 
-The store has **no Google Ads Transparency capture**, no paid-search advertiser list, and no live SERP advertiser grid. Keyword Planner (CID 621-262-0003, AU, 18 Dec 2026) records search demand, not who bought the ads. The catalogue `google_keyword` points are keywords. DuckDuckGo HTML SERP returned empty on 18 Dec 2026.
+Capture ran on 23 Dec 2026, about 12:35 to 12:50 AEST. Each of the 24 queries in `khc-keyword-map.csv` was searched on `google.com.au` with `hl=en` and `gl=au`. Only units Google labelled Sponsored, Sponsored Result, or Sponsored Results were kept. Organic listings, Maps places, and AI Overview names were not counted.
 
-**Result:** the top 10 Google advertiser slots stay labelled Gap. No advertiser names, landing pages, or creatives are filled in.
+The capture machine used a US server IP. Some result pages said Australia, and some said the location could not be determined. Ads rotated between loads. A query with no sponsored unit on these loads is not proof that nobody advertises on it.
+
+Google Ads Transparency Center was opened for region AU and for the captured domains. The browser hit a robot check, and a plain fetch did not return an advertiser ad list. Transparency did not name any advertiser in this run.
+
+Ranking, after the capture:
+
+1. Drop sponsored advertisers whose copy is not a Bali property sale, investment, leasehold, management, or ownership offer. Holiday-stay ads and general investment ads are listed as observed and excluded.
+2. Rank the remaining advertisers by the number of distinct keyword-map queries on which they appeared.
+3. Tie-break by advertiser name, A to Z.
+4. Call this **sponsored appearance count**, not spend, impressions, or performance.
+
+**Creative rule for Google:** performance is not public. The creative recorded is a sponsored headline and description observed in this capture. It is not a winning ad.
+
+**Result:** four Bali property advertisers were named. Slots 5 to 10 stay Gap.
 
 ### “Top performing creative” rule used
 
@@ -70,37 +83,45 @@ CPL, CAC, and ROAS stay unknown. Zero measured KHC media. Do not treat competito
 
 ## Google · top 10 advertisers
 
-**Gap. All ten slots.** The files do not name Google advertisers.
+Capture: 23 Dec 2026, google.com.au, keyword-map queries, sponsored units only. Rank is sponsored appearance count. Spend and impressions were not captured.
 
-| Rank | Advertiser | Offering | Landing page | Top performing creative |
-| --- | --- | --- | --- | --- |
-| 1 | Gap. No Google advertiser capture in the store. | Gap | Gap | Gap |
-| 2 | Gap | Gap | Gap | Gap |
-| 3 | Gap | Gap | Gap | Gap |
-| 4 | Gap | Gap | Gap | Gap |
-| 5 | Gap | Gap | Gap | Gap |
-| 6 | Gap | Gap | Gap | Gap |
-| 7 | Gap | Gap | Gap | Gap |
-| 8 | Gap | Gap | Gap | Gap |
-| 9 | Gap | Gap | Gap | Gap |
-| 10 | Gap | Gap | Gap | Gap |
+| Rank | Advertiser | Queries seen | Offering, from the sponsored copy | Landing page | Observed sponsored creative |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Bali Exception | 8 | Bali villa and house listings, leasehold and freehold. Copy cites 1,000+ listings, 830+ leasehold villas from about USD 60,000, and Canggu listings from about USD 140,000. Those figures are the advertiser’s claims. | `baliexception.com` opened. Display path `/real-estate` opened. Display paths `/luxury-villas/for-sale` and `/villa-for-sale/under-200` returned 404. | Headline seen on more than one query: “Bali Properties for sale \| Bali Villas from $100K”. Other headlines rotated, including “Bali Villas for Sale from $60,000” and “Leasehold Villas for Sale in Bali”. Not a performance winner. |
+| 2 | villabalisale.com | 2 | “Bali Villas For Sale – Legal”. Copy claims largest listings, notary and legal team, and “$100M+ Sold”. Those figures are the advertiser’s claims. Google also labelled one local unit Restaurant, which conflicts with the villa copy. | `https://www.villabalisale.com/` opened. Page title names Kibarer Property. The ad itself showed villabalisale.com. | “Bali Villas for Sale” / “Bali Villas For Sale – Legal”. Not a performance winner. |
+| 3 | Balimmo | 1 | Turnkey Bali villas from US$200,000: land, legal setup, construction, furniture. One headline said built in 12 to 14 months. Another said 90+ villas delivered. Claims, not measured delivery. | Display path `balimmo-construction.com/villa/bali` returned 404. Homepage redirected to `https://balimmo-construction.com/en` and opened. | “Invest in a Villa in Bali \| Built in 12 to 14 Months”. Seen on `invest in bali`. Not a performance winner. |
+| 4 | Cabo Bali | 1 | Bali property management. Copy: full-service management, no long-term contracts, 13% commission, rental forecast for Uluwatu or Canggu. Claims from the ad. | Display path `cabobali.com/special-offer` returned 404. Homepage `https://www.cabobali.com/` opened and showed villa stays, not the management offer. | “Bali Property Management” / `cabobali.com/special-offer`. Seen on `bali property management`. Not a performance winner. |
+| 5 | Gap | — | Gap. Capture named only four Bali property advertisers. | Gap | Gap |
+| 6 | Gap | — | Gap | Gap | Gap |
+| 7 | Gap | — | Gap | Gap | Gap |
+| 8 | Gap | — | Gap | Gap | Gap |
+| 9 | Gap | — | Gap | Gap | Gap |
+| 10 | Gap | — | Gap | Gap | Gap |
 
-What the store does hold for Google, and why it is not an advertiser rank:
+Bali Exception queries: villa for sale bali; purchase villa in bali; leasehold bali; invest in bali; canggu villa for sale; bali villa investment; bali property investment; bali real estate investment.
 
-| Keyword | Avg monthly searches (AU) | Source |
+villabalisale.com queries: villa for sale bali; purchase villa in bali.
+
+### Observed and excluded
+
+These sponsored units appeared on keyword-map searches. They were excluded because the copy is not a Bali property sale, investment, leasehold, management, or ownership offer.
+
+| Advertiser | Query | What the ad offered |
 | --- | --- | --- |
-| villa for sale bali | 2,900 | Keyword Planner 18 Dec 2026 |
-| tabanan bali | 880 | Keyword Planner |
-| purchase villa in bali | 720 | Keyword Planner |
-| buying property in bali | 390 | Keyword Planner |
-| buying house in bali | 390 | Keyword Planner |
-| rental properties in bali | 260 | Keyword Planner |
-| bali property investment | 210 | Keyword Planner |
-| leasehold bali | 170 | Keyword Planner |
-| invest in bali | 140 | Keyword Planner |
-| canggu villa for sale | 110 | Keyword Planner |
+| Airbnb | rental properties in bali | Long-term stays |
+| Vrbo | rental properties in bali | Vacation homes to rent |
+| Expedia | rental properties in bali | Furnished monthly rentals and extended stays |
+| Marriott Homes & Villas | rental properties in bali | Vacation rentals and bonus points |
+| Range Finance, Inc. | invest in bali | Household investment plan |
+| Nuveen | invest in bali | Global REIT, not a Bali property offer |
 
-Those rows are demand. They do not identify the advertiser, the landing page, or the ad.
+### Queries with no sponsored unit in this capture
+
+tabanan bali; buying property in bali; buying house in bali; buying property in bali for foreigners; pt pma bali; foreign ownership indonesia; foreign ownership bali; tabanan land investment; bali leasehold investment; canggu villa investment; seminyak villa investment; freehold bali foreigners; yield bali villa; buy property bali australia.
+
+`rental properties in bali` showed holiday-stay ads on some loads and none on the later three-load pass. Ads rotate.
+
+Keyword Planner volumes remain demand, not advertiser rank. Highest AU volume on file: villa for sale bali, 2,900.
 
 ---
 
@@ -249,7 +270,7 @@ Take:
 Do not take:
 
 - Invented CAC from this list.
-- A Google advertiser table with guessed names.
+- A Google advertiser table beyond the four names this capture supports.
 - Paid launch. Binding constraint remains release, not ad supply.
 
 ---
@@ -258,7 +279,9 @@ Do not take:
 
 | Gap | Why it is a gap |
 | --- | --- |
-| All 10 Google advertisers | No Ads Transparency, SERP, or paid-search advertiser capture in the store |
+| Google slots 5 to 10 | 23 Dec capture named four Bali property advertisers only. Ads rotate. Transparency Center was blocked by a robot check. |
+| Google spend, impressions, performance rank | Not shown on the sponsored results. Rank uses sponsored appearance count. |
+| Some Google display paths | `/luxury-villas/for-sale`, `/villa-for-sale/under-200`, Balimmo `/villa/bali`, and Cabo `/special-offer` returned 404 when opened. |
 | Meta spend and impressions | Not public in Ad Library for these ads |
 | Performance rank | Replaced with stated capture-density rule |
 | Several landing pages | Card text showed CTA or FB.ME only |
@@ -279,5 +302,8 @@ Do not take:
 | Audit report + Meta evidence note | 17 to 18 Dec 2026 | Summaries, Kiss empty, longest-running note |
 | Keyword Planner CSV | 18 Dec 2026 | Google demand, not advertisers |
 | Creative catalogue | 18 Dec 2026 | 480 Meta points; 30 Google keyword points |
+| google.com.au sponsored results | 23 Dec 2026 | Google advertiser names, headlines, display URLs |
+| Ads Transparency Center | 23 Dec 2026 | Attempted. Robot check. No advertiser list returned. |
+| Advertiser landing pages | 23 Dec 2026 | Opened the display hosts and the paths the ads printed |
 
-**Review:** living file. Week-4 refresh should re-pull Meta and, if Ben wants a real Google advertiser list, capture Ads Transparency or a labelled SERP. Do not fill Google names from memory.
+**Review:** living file. Week-4 refresh should re-pull Meta and repeat the Google sponsored-result check. Ads rotate. Do not fill the remaining Google slots from memory.
